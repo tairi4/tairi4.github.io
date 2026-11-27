@@ -525,6 +525,22 @@ footer a:hover{color:var(--flame)}
 
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);transform:translateX(-50%);z-index:95;background:var(--bone);color:var(--ink);padding:12px 18px;font-size:14px;font-weight:600}
 
+/* Переходы при открытии разделов, окон и корзины */
+@media (prefers-reduced-motion:no-preference){
+  :root{--open-ease:cubic-bezier(.2,.8,.2,1)}
+  .content-enter, #orderForm, .sheet:not([hidden]){
+    animation:content-in 200ms var(--open-ease);
+  }
+  .sheet{--enter-y:-10px}
+  .drawer:not([hidden]){animation:drawer-in 240ms var(--open-ease)}
+  .scrim:not([hidden]), .modal:not([hidden]), .burn:not([hidden]){
+    animation:overlay-in 180ms ease-out;
+  }
+  @keyframes content-in{from{opacity:0;transform:translateY(var(--enter-y,8px))}}
+  @keyframes drawer-in{from{transform:translateX(100%)}}
+  @keyframes overlay-in{from{opacity:0}}
+}
+
 @media (prefers-reduced-motion:reduce){
   .marquee .track{animation:none}
   *{transition:none!important;scroll-behavior:auto!important}
@@ -1705,7 +1721,13 @@ function renderMerch(tab="all"){
     </div>
     ${T.note?`<p class="tab-note">${T.note}</p>`:""}
     <div class="grid sq-grid">${list.map(card).join("")}</div></section>${footer()}`;
-  app.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>renderMerch(b.dataset.tab));
+  app.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
+    if(b.dataset.tab===tab) return;
+    const keepFocus=document.activeElement===b;
+    renderMerch(b.dataset.tab);
+    app.querySelector(".grid").classList.add("content-enter");
+    if(keepFocus) app.querySelector('[role="tab"][aria-selected="true"]').focus({preventScroll:true});
+  });
 }
 
 function renderObnova(){
@@ -1825,6 +1847,12 @@ function renderTattoo(){
     <div class="sheets arch">${TATTOO.archive.map(t=>sheet(t,true)).join("")}</div>
   </section>${footer()}`;
 }
+function showDialog(modal){
+  // Перерисовка уже открытой галереи после ответа магазина не является новым открытием.
+  if(modal.hidden) modal.firstElementChild.classList.add("content-enter");
+  modal.hidden=false;
+}
+
 /* Лайтбокс: все фото того же раздела страницы листаются стрелками, клавишами и свайпом */
 function zoom(key, el){
   const m=$("#modal");
@@ -1835,7 +1863,7 @@ function zoom(key, el){
   m.innerHTML=`<div class="lb" role="dialog" aria-modal="true" aria-label="Фото крупно"><button class="x" id="closeModal" aria-label="Закрыть">×</button>
     ${many?`<button class="lb-nav prev" id="lbPrev" aria-label="Предыдущее фото">‹</button><button class="lb-nav next" id="lbNext" aria-label="Следующее фото">›</button><span class="lb-count" id="lbCount"></span>`:""}
     <img id="lbImg" alt=""><video id="lbVid" controls playsinline preload="metadata" hidden></video></div>`;
-  m.hidden=false;
+  showDialog(m);
   const show=n=>{ i=(n+keys.length)%keys.length; const k=keys[i], img=$("#lbImg"), vid=$("#lbVid");
     if(isVid(k)){ img.hidden=true; vid.hidden=false; vid.poster=IMG[k+"_s"]||""; vid.innerHTML=`<source src="${IMG[k]}" type="video/mp4">${IMG[k+"_webm"]?`<source src="${IMG[k+"_webm"]}" type="video/webm">`:""}`; vid.load(); vid.muted=false; vid.play().catch(()=>{ vid.muted=true; vid.play().catch(()=>{}); }); }
     else { vid.pause(); vid.hidden=true; vid.innerHTML=""; vid.load(); img.hidden=false;
@@ -1917,15 +1945,25 @@ function renderWorld(level){
    РОУТИНГ
    ========================================================= */
 let stopFire = null;
+const allowMotion=matchMedia("(prefers-reduced-motion: no-preference)");
+let currentSection, sectionFade;
 function go(name, push=true){
   if(stopFire){stopFire();stopFire=null;}
   $("#menu").hidden = true; closeCart();
   if(name==="club"||name==="streets"){ name="world"; }
   ({home:renderHome, obnova:renderObnova, merch:()=>renderMerch(), art:renderArt, projects:renderProjects, world:()=>renderWorld(), tattoo:renderTattoo, events:renderEvents, privacy:renderPrivacy, consent:renderConsent, my:()=>renderMy()}[name]||renderHome)();
+  if(currentSection && currentSection!==name){
+    sectionFade?.cancel();
+    if(allowMotion.matches){
+      sectionFade=app.animate?.([{opacity:.3},{opacity:1}],{duration:180,easing:"ease-out"});
+    }
+  }
+  currentSection=name;
   if(name==="obnova"||name==="merch") refreshShop();   // проданное за это время сразу пропадает с витрины
   if(name==="my") hidePayBar();
   if(push){ const h=name==="home"?"#home":"#"+name; try{ if(location.hash!==h) history.pushState(null,"",h); else history.replaceState(null,"",h); }catch(e){} }   // pushState: жест «назад» на телефоне возвращает в предыдущий раздел
-  if(location.hash==="#club" || arguments[2]==="club") $("#club")?.scrollIntoView(); else window.scrollTo(0,0);
+  if(location.hash==="#club" || arguments[2]==="club") $("#club")?.scrollIntoView();
+  else window.scrollTo({top:0,left:0,behavior:"instant"});
   if(typeof syncTop==="function") syncTop();
 }
 document.addEventListener("click", e=>{
@@ -1974,7 +2012,7 @@ function openProduct(id){
         : ["hoodie","collab"].includes(p.line) ? `<p class="size-hint">Размер укажи в комментарии к заказу.</p>` : ""}
       ${action}
     </div></div>`;
-  m.hidden = false;
+  showDialog(m);
   const closeM=()=>{ m.querySelectorAll("video").forEach(v=>v.pause()); m.hidden=true; };
   m.onclick = e=>{ if(e.target===m) closeM(); };
   $("#closeModal").onclick = closeM;
@@ -2163,7 +2201,10 @@ function drawCheckout(){
     <button class="btn" type="submit">Оформить заказ</button>
     <div class="msg" id="orderMsg" role="status"></div>
   </form></div>`;
-  $("#backCart").onclick=drawCart;
+  $("#backCart").onclick=()=>{
+    drawCart();
+    d.querySelector(".body").classList.add("content-enter");
+  };
   d.querySelectorAll(".pdLink").forEach(a=>a.addEventListener("click",closeCart));
   const f=$("#orderForm");
   const upd=()=>{const m=f.ship.value,{sub,disc,shipping:sh,total}=totals(m);
