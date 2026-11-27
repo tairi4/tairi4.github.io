@@ -205,8 +205,6 @@ img.lt{display:block;width:auto;max-width:100%;height:auto}
 .modal-pic img{position:absolute;inset:7%;width:86%;height:86%;object-fit:contain}
 .line .th img{width:100%;height:100%;object-fit:cover}
 .item .pic.sq{aspect-ratio:1/1}
-/* в мерче все фото квадратные — карточки одной формы, чтобы в ряду не было разной высоты */
-.sq-grid .item .pic{aspect-ratio:1/1}
 .item .pic img.fill{inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%}
 .modal-pic img.fill{inset:0;width:100%;height:100%}
 
@@ -1501,6 +1499,7 @@ const MERCH_TABS = [
   {id:"mugs",   label:"Кружки", note:"Серия only you in this chaos."},
   {id:"kit",    label:"Набор для шелкографии", note:"Всё, чтобы напечатать принт самому."}
 ];
+const MERCH_LINES = new Set(MERCH_TABS.map(t=>t.id));
 /* Мир Таири: три уровня города */
 /* Тату: свободные эскизы и архив. img — ключ из IMG */
 const TATTOO = {
@@ -1703,24 +1702,24 @@ function shopState(p){
   return SOLD.has(p.id) ? null : p;
 }
 function card(p){
+  const squarePic = p.line!=="obnova" && (p.photo || p.fill || MERCH_LINES.has(p.line));
   const badge = p.sold ? `<span class="badge dim">продано</span>` : p.held ? `<span class="badge">бронь</span>` : p.line==="obnova" ? `<span class="badge">1/1</span>` : p.soon ? `<span class="badge dim">скоро</span>` : p.oldPrice ? `<span class="badge">−${Math.round((1-p.price/p.oldPrice)*100)}%</span>` : p.fresh ? `<span class="badge dim">новое</span>` : p.limited ? `<span class="badge dim">лимит</span>` : "";
   const meta = p.line==="obnova" ? `Один экземпляр, ${/^один размер$/i.test(p.sizes[0]||"")?"один размер":"размер "+p.sizes[0]}` : p.line==="art" ? p.sizes[0]+(p.year?` · ${p.year}`:"") : p.desc;
   return `<button class="item${p.sold||p.held?" sold":""}" data-open="${p.id}">
-    <div class="pic${p.photo||p.fill?" sq":""}">${badge}${pic(p)}</div>
+    <div class="pic${squarePic?" sq":""}">${badge}${pic(p)}</div>
     <div class="row"><span class="name">${nbsp(p.name)}</span><span class="price">${p.oldPrice?`<s>${rub(p.oldPrice)}</s> `:""}${p.sold?"продано":p.held?"бронь":p.price?rub(p.price):"по запросу"}</span></div>
     <span class="meta">${meta}</span></button>`;
 }
 
 function renderMerch(tab="all"){
-  const lines = new Set(MERCH_TABS.map(t=>t.id));   // «Все товары» — вещи из всех разделов мерча
   const T = MERCH_TABS.find(t=>t.id===tab) || MERCH_TABS[0]; tab = T.id;
-  const list = PRODUCTS.filter(p=>tab==="all" ? lines.has(p.line) : p.line===tab).map(shopState).filter(Boolean);
+  const list = PRODUCTS.filter(p=>tab==="all" ? MERCH_LINES.has(p.line) : p.line===tab).map(shopState).filter(Boolean);
   app.innerHTML = `<section class="view wrap">${head("Мерч","Одежда и другие вещи с авторской графикой Таири — от небольших тиражей до изделий в одном экземпляре.")}
     <div class="tabs" role="tablist">
       ${MERCH_TABS.map(t=>`<button class="tab" role="tab" aria-selected="${t.id===tab}" data-tab="${t.id}">${t.label}</button>`).join("")}
     </div>
     ${T.note?`<p class="tab-note">${T.note}</p>`:""}
-    <div class="grid sq-grid">${list.map(card).join("")}</div></section>${footer()}`;
+    <div class="grid">${list.map(card).join("")}</div></section>${footer()}`;
   app.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
     if(b.dataset.tab===tab) return;
     const keepFocus=document.activeElement===b;
