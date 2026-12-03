@@ -192,13 +192,13 @@ img.lt{display:block;width:auto;max-width:100%;height:auto}
 .back:hover{color:var(--bone)}
 
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px}
-.tab{border:1px solid var(--line);background:none;padding:10px 16px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;border-radius:999px}
+.tab{display:inline-block;text-decoration:none;border:1px solid var(--line);background:none;padding:10px 16px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;border-radius:999px}
 .tab[aria-selected="true"]{background:var(--bone);color:var(--ink);border-color:var(--bone)}
 .tab-note{color:var(--smoke);font-size:14px;margin:-12px 0 28px;max-width:60ch}
 
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:28px 16px}
 @media (max-width:760px){.grid{grid-template-columns:repeat(2,1fr);gap:20px 8px}.item{gap:8px}.item .name{font-size:14px}.item .price{font-size:14px}.item .meta{font-size:12px}.item .row{flex-direction:column;align-items:flex-start;gap:2px}}
-.item{background:none;border:0;padding:0;text-align:left;display:flex;flex-direction:column;gap:10px}
+.item{text-decoration:none;background:none;border:0;padding:0;text-align:left;display:flex;flex-direction:column;gap:10px}
 .item .pic{position:relative;aspect-ratio:4/5;max-width:100%;background:var(--asphalt);overflow:hidden}
 .item .pic svg{position:absolute;inset:8%;width:84%;height:84%;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
 .item .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
@@ -213,6 +213,8 @@ img.lt{display:block;width:auto;max-width:100%;height:auto}
 .line .th img.alt{display:none}
 .modal-gal{display:flex;flex-direction:column;background:var(--asphalt-2);min-width:0}
 .modal-box > *{min-width:0}
+.product-notice{position:relative;width:min(100%,420px);padding:52px 24px 28px;background:var(--asphalt);border:1px solid var(--line)}
+.product-notice p{margin:0}.product-notice .btn{margin-top:16px}
 .modal-gal .modal-pic{width:100%;flex:none;overflow:hidden}
 .gal-track{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .gal-track::-webkit-scrollbar{display:none}
@@ -1701,14 +1703,14 @@ function shopState(p){
   if(p.line==="obnova") return HELD.has(p.id) ? {...p, held:true} : SOLD.has(p.id) ? {...p, sold:true} : p;
   return SOLD.has(p.id) ? null : p;
 }
-function card(p){
+function card(p, page=p.line==="art"?"art":"obnova"){
   const squarePic = p.line!=="obnova" && (p.photo || p.fill || MERCH_LINES.has(p.line));
   const badge = p.sold ? `<span class="badge dim">продано</span>` : p.held ? `<span class="badge">бронь</span>` : p.line==="obnova" ? `<span class="badge">1/1</span>` : p.soon ? `<span class="badge dim">скоро</span>` : p.oldPrice ? `<span class="badge">−${Math.round((1-p.price/p.oldPrice)*100)}%</span>` : p.fresh ? `<span class="badge dim">новое</span>` : p.limited ? `<span class="badge dim">лимит</span>` : "";
   const meta = p.line==="obnova" ? `Один экземпляр, ${/^один размер$/i.test(p.sizes[0]||"")?"один размер":"размер "+p.sizes[0]}` : p.line==="art" ? p.sizes[0]+(p.year?` · ${p.year}`:"") : p.desc;
-  return `<button class="item${p.sold||p.held?" sold":""}" data-open="${p.id}">
+  return `<a class="item${p.sold||p.held?" sold":""}" href="#${page}/item/${encodeURIComponent(p.id)}" data-open="${p.id}">
     <div class="pic${squarePic?" sq":""}">${badge}${pic(p)}</div>
     <div class="row"><span class="name">${nbsp(p.name)}</span><span class="price">${p.oldPrice?`<s>${rub(p.oldPrice)}</s> `:""}${p.sold?"продано":p.held?"бронь":p.price?rub(p.price):"по запросу"}</span></div>
-    <span class="meta">${meta}</span></button>`;
+    <span class="meta">${meta}</span></a>`;
 }
 
 function renderMerch(tab="all"){
@@ -1716,17 +1718,10 @@ function renderMerch(tab="all"){
   const list = PRODUCTS.filter(p=>tab==="all" ? MERCH_LINES.has(p.line) : p.line===tab).map(shopState).filter(Boolean);
   app.innerHTML = `<section class="view wrap">${head("Мерч","Одежда и другие вещи с авторской графикой Таири — от небольших тиражей до изделий в одном экземпляре.")}
     <div class="tabs" role="tablist">
-      ${MERCH_TABS.map(t=>`<button class="tab" role="tab" aria-selected="${t.id===tab}" data-tab="${t.id}">${t.label}</button>`).join("")}
+      ${MERCH_TABS.map(t=>`<a class="tab" role="tab" aria-selected="${t.id===tab}" data-tab="${t.id}" data-go="${merchPage(t.id)}" href="#${merchPage(t.id)}">${t.label}</a>`).join("")}
     </div>
     ${T.note?`<p class="tab-note">${T.note}</p>`:""}
-    <div class="grid">${list.map(card).join("")}</div></section>${footer()}`;
-  app.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
-    if(b.dataset.tab===tab) return;
-    const keepFocus=document.activeElement===b;
-    renderMerch(b.dataset.tab);
-    app.querySelector(".grid").classList.add("content-enter");
-    if(keepFocus) app.querySelector('[role="tab"][aria-selected="true"]').focus({preventScroll:true});
-  });
+    <div class="grid">${list.map(p=>card(p, merchPage(tab))).join("")}</div></section>${footer()}`;
 }
 
 function renderObnova(){
@@ -1734,12 +1729,12 @@ function renderObnova(){
   const gone = `<p class="tab-note">Все вещи разобрали. Новые части анонсируются в <a href="${CONFIG.channel}" target="_blank" rel="noopener">Telegram-канале</a>.</p>`;
   app.innerHTML = `<section class="view wrap">${head("Обнова", OBNOVA_TEXT)}
     ${list.length && !list.some(p=>!p.sold&&!p.held)?gone:""}
-    <div class="grid">${list.length?list.map(card).join(""):gone}</div></section>${footer()}`;
+    <div class="grid">${list.length?list.map(p=>card(p)).join(""):gone}</div></section>${footer()}`;
 }
 
 function renderArt(){
   app.innerHTML = `<section class="view wrap">${head("Искусство","Художественная печать авторской графики на премиальной бумаге методом шелкографии. Строго ограниченный тираж. Каждый отпечаток подписан и пронумерован лично Таири.")}
-    <div class="grid">${PRODUCTS.filter(p=>p.line==="art").sort((a,b)=>(a.sold?1:0)-(b.sold?1:0)).map(card).join("")}</div></section>${footer()}`;
+    <div class="grid">${PRODUCTS.filter(p=>p.line==="art").sort((a,b)=>(a.sold?1:0)-(b.sold?1:0)).map(p=>card(p)).join("")}</div></section>${footer()}`;
 }
 const isVid = k => /\.mp4$/.test(IMG[k]||"");
 /* Проекты. gal — фото по порядку: первое идёт на обложку, все видны мини-картинками и листаются крупно.
@@ -1875,8 +1870,9 @@ function zoom(key, el){
       // соседние фото грузятся заранее, чтобы листание было без ожидания
       [i+1,i-1].forEach(j=>{ const kk=keys[(j+keys.length)%keys.length]; if(kk && !isVid(kk) && IMG[kk]){ const p=new Image(); p.src=IMG[kk]; } }); } };
   show(i);
-  const close=()=>{ const v=$("#lbVid"); if(v) v.pause(); m.hidden=true; document.removeEventListener("keydown",onKey); };
+  const close=hideModal;
   const onKey=e=>{ if(m.hidden) return; if(e.key==="Escape") close(); if(many&&e.key==="ArrowRight") show(i+1); if(many&&e.key==="ArrowLeft") show(i-1); };
+  lightboxKeys=onKey;
   document.addEventListener("keydown",onKey);
   m.onclick=e=>{ if(e.target.closest(".lb-nav")) return; if(e.target===m||e.target.closest(".lb")&&e.target.tagName!=="BUTTON"&&e.target.tagName!=="VIDEO") close(); };
   $("#closeModal").onclick=close;
@@ -1903,7 +1899,7 @@ function frameHTML([cap,num,b,a,type,url,thumb,key]){
 /* Город в разрезе: где на карте начинается и заканчивается каждый уровень (доли высоты) */
 const CITY_BANDS = { above:[0,.27], ground:[.27,.58], under:[.58,1] };
 const LEVEL_ORDER = ["above","ground","under"];
-function renderWorld(level){
+function renderWorld(){
   if(window.__cityObs){ window.__cityObs.disconnect(); }
   const band = k=>{ const [a,b]=CITY_BANDS[k], L=LEVELS[k];
     return `<a class="band" href="#lvl-${k}" data-jump="${k}" style="top:${a*100}%;height:${(b-a)*100}%">
@@ -1928,7 +1924,9 @@ function renderWorld(level){
     ${CONFIG.club?`<section class="wrap" id="club">${clubBlock()}</section>`:""}${footer()}`;
   const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
   app.querySelectorAll("[data-jump]").forEach(a=>a.onclick=e=>{
-    e.preventDefault(); $("#lvl-"+a.dataset.jump).scrollIntoView({behavior:smooth?"smooth":"auto",block:"start"});
+    if(!plainClick(e)) return;
+    e.preventDefault(); currentPage="lvl-"+a.dataset.jump; writeRoute(currentPage);
+    $("#"+currentPage).scrollIntoView({behavior:smooth?"smooth":"auto",block:"start"});
   });
   const setActive = k=>app.querySelectorAll("[data-jump]").forEach(a=>a.classList.toggle("on", a.dataset.jump===k && !a.classList.contains("descend")));
   setActive("above");
@@ -1937,7 +1935,6 @@ function renderWorld(level){
     app.querySelectorAll("[data-level-sec]").forEach(sec=>window.__cityObs.observe(sec));
   }
   if(CONFIG.club) bindClub();
-  if(level && LEVELS[level]) setTimeout(()=>$("#lvl-"+level).scrollIntoView(),0);
 }
 
 /* =========================================================
@@ -1945,40 +1942,139 @@ function renderWorld(level){
    ========================================================= */
 let stopFire = null;
 const allowMotion=matchMedia("(prefers-reduced-motion: no-preference)");
-let currentSection, sectionFade;
-function go(name, push=true){
+const ROUTES=["home","obnova","merch","art","projects","world","streets","club","tattoo","events","privacy","consent","my"];
+let currentSection, currentPage, sectionFade, lastHash, cartOnReturn=null, productReturn=null;
+const merchPage=tab=>tab==="all"?"merch":"merch/"+tab;
+function readRoute(hash=location.hash){
+  const path=hash.slice(1) || "home";
+  const match=/^(obnova|art|merch(?:\/[a-z]+)?)\/item\/([^/]+)$/.exec(path);
+  let item=null;
+  if(match){try{item=decodeURIComponent(match[2]);}catch(e){return {page:match[1],item:null};}}
+  const page=match?match[1]:path;
+  if(page==="tattoo/free" && !item) return {page,item:null};
+  if(ROUTES.includes(page) || (page.startsWith("merch/") && MERCH_LINES.has(page.slice(6))) ||
+      (page.startsWith("lvl-") && LEVEL_ORDER.includes(page.slice(4)))){
+    return {page:page==="merch/all"?"merch":page, item};
+  }
+  return {page:"home",item:null};
+}
+function writeRoute(path, state=null, replace=false){
+  const hash="#"+path;
+  if(hash!==location.hash){
+    try{
+      if(replace) history.replaceState(state,"",hash);
+      else history.pushState(state,"",hash);
+    }catch(e){if(replace) location.replace(hash); else location.hash=hash;}
+  }
+  lastHash=location.hash;
+}
+function go(page, push=true){
+  const [section,tab="all"]=page.split("/");
+  const worldAnchor=page==="club" || page.startsWith("lvl-");
+  const name=worldAnchor || page==="streets" ? "world" : section;
+  const switchTab=name==="merch" && currentSection==="merch" && currentPage!==page;
+  const tabFocused=switchTab && document.activeElement?.hasAttribute("data-tab");
   if(stopFire){stopFire();stopFire=null;}
-  $("#menu").hidden = true; closeCart();
-  if(name==="club"||name==="streets"){ name="world"; }
-  ({home:renderHome, obnova:renderObnova, merch:()=>renderMerch(), art:renderArt, projects:renderProjects, world:()=>renderWorld(), tattoo:renderTattoo, events:renderEvents, privacy:renderPrivacy, consent:renderConsent, my:()=>renderMy()}[name]||renderHome)();
+  $("#menu").hidden=true; closeCart(); hideModal();
+  if(push) writeRoute(page);
+  ({home:renderHome, obnova:renderObnova, merch:()=>renderMerch(tab), art:renderArt, projects:renderProjects, world:renderWorld, tattoo:renderTattoo, events:renderEvents, privacy:renderPrivacy, consent:renderConsent, my:renderMy}[name]||renderHome)();
   if(currentSection && currentSection!==name){
     sectionFade?.cancel();
     if(allowMotion.matches){
       sectionFade=app.animate?.([{opacity:.3},{opacity:1}],{duration:180,easing:"ease-out"});
     }
   }
-  currentSection=name;
-  if(name==="obnova"||name==="merch") refreshShop();   // проданное за это время сразу пропадает с витрины
+  currentSection=name; currentPage=page;
+  if(["obnova","merch","art"].includes(name)) refreshShop();
   if(name==="my") hidePayBar();
-  if(push){ const h=name==="home"?"#home":"#"+name; try{ if(location.hash!==h) history.pushState(null,"",h); else history.replaceState(null,"",h); }catch(e){} }   // pushState: жест «назад» на телефоне возвращает в предыдущий раздел
-  if(location.hash==="#club" || arguments[2]==="club") $("#club")?.scrollIntoView();
+  if(switchTab){
+    app.querySelector(".grid")?.classList.add("content-enter");
+    if(tabFocused) app.querySelector('[aria-selected="true"]')?.focus({preventScroll:true});
+  }else if(page==="tattoo/free") $("#free")?.scrollIntoView();
+  else if(worldAnchor && document.getElementById(page)) document.getElementById(page).scrollIntoView();
   else window.scrollTo({top:0,left:0,behavior:"instant"});
   if(typeof syncTop==="function") syncTop();
 }
+function restoreLocation(){
+  if(lastHash===location.hash) return;
+  myImport(location.hash.slice(1));
+  lastHash=location.hash;
+  const {page,item}=readRoute();
+  const reopenCart=cartOnReturn===page && !item;
+  cartOnReturn=null;
+  if(page!==currentPage) go(page,false);
+  else { $("#menu").hidden=true; closeCart(); }
+  if(item) syncProduct(item);
+  else hideModal();
+  if(productReturn){
+    const {id,scroll}=productReturn; productReturn=null;
+    window.scrollTo({top:scroll,left:0,behavior:"instant"});
+    if(!reopenCart) [...app.querySelectorAll("[data-open]")].find(a=>a.dataset.open===id)?.focus({preventScroll:true});
+  }
+  if(reopenCart) openCart();
+}
+function plainClick(e){return e.button===0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;}
 document.addEventListener("click", e=>{
+  if(e.defaultPrevented || !plainClick(e)) return;
   const g = e.target.closest("[data-go]");
-  if(g){ e.preventDefault(); const t=g.dataset.go; go(t,true, t); return; }
+  if(g){ if(g.dataset.go==="my" && currentPage==="my"){e.preventDefault();closeCart();return;} e.preventDefault(); if(!g.hasAttribute("data-tab") || currentPage!==g.dataset.go) go(g.dataset.go); return; }
   const z = e.target.closest("[data-zoom]");
   if(z){ zoom(z.dataset.zoom, z); return; }
   const o = e.target.closest("[data-open]");
-  if(o){ openProduct(o.dataset.open); }
+  if(o){ e.preventDefault(); writeRoute(o.hash.slice(1),{productParent:currentPage,productScroll:window.scrollY}); syncProduct(o.dataset.open); }
 });
 
 /* =========================================================
    КАРТОЧКА ТОВАРА
    ========================================================= */
-function openProduct(id){
-  let p = PRODUCTS.find(x=>x.id===id); if(!p) return;
+let shownProductKey=null, lightboxKeys=null, stockFailed=false;
+function hideModal(){
+  const m=$("#modal");
+  m.querySelectorAll("video").forEach(v=>v.pause());
+  if(lightboxKeys){document.removeEventListener("keydown",lightboxKeys); lightboxKeys=null;}
+  m.hidden=true; shownProductKey=null; window.__gal=null;
+}
+function closeProduct(toCart=false){
+  const {page,item}=readRoute();
+  hideModal();
+  if(item && history.state?.productParent===page){
+    cartOnReturn=toCart?page:null;
+    productReturn={id:item,scroll:history.state.productScroll||0};
+    history.back();
+  }else{
+    if(item) writeRoute(page,null,true);
+    if(toCart) openCart();
+  }
+}
+function syncProduct(id){
+  const m=$("#modal"), p=PRODUCTS.find(x=>x.id===id);
+  const pending=!API_ON && !stockFailed && CONFIG.api && location.protocol!=="file:";
+  const isMirror=location.hostname.endsWith(".github.io");
+  const visible=p && !HIDDEN.has(id) && !pending && (!stockFailed || isMirror || API_ON);
+  const retry=!visible && !API_ON && stockFailed;
+  const message=pending?"Загружаем карточку…":retry?"Не удалось загрузить товар.":"Этот товар больше недоступен.";
+  const key=JSON.stringify([id,visible?p:message,SOLD.has(id),HELD.has(id),OUT[id]]);
+  if(!m.hidden && shownProductKey===key) return;
+  const focusClose=m.hidden || m.contains(document.activeElement);
+  const selected=!m.hidden && m.querySelector("[data-product-id]")?.dataset.productId===id
+    ? m.querySelector('[data-size][aria-pressed="true"]')?.dataset.size : null;
+  shownProductKey=key; window.__gal=null;
+  m.querySelectorAll("video").forEach(v=>v.pause());
+  if(visible){
+    openProduct(p);
+    if(selected && m.querySelector("#addBtn")) Array.from(m.querySelectorAll("[data-size]")).find(b=>b.dataset.size===selected && b.isConnected && !b.disabled)?.click();
+  }else{
+    m.innerHTML=`<div class="product-notice" role="dialog" aria-modal="true" aria-label="Карточка товара">
+      <button class="x" id="closeModal" aria-label="Закрыть">×</button><p role="status">${message}</p>
+      ${retry?'<button class="btn" id="retryProduct">Попробовать ещё раз</button>':""}</div>`;
+    showDialog(m);
+    if(retry) $("#retryProduct").onclick=()=>{stockFailed=false;syncProduct(id);checkShop();};
+  }
+  m.onclick=e=>{if(e.target===m) closeProduct();};
+  $("#closeModal").onclick=()=>closeProduct();
+  if(focusClose) $("#closeModal").focus({preventScroll:true});
+}
+function openProduct(p){
   const avail = p.sizes.filter(s=>!outOf(p.id,s));
   if(HELD.has(p.id) && p.line==="obnova") p = {...p, held:true};
   else if(SOLD.has(p.id) || (p.sizes.length && !avail.length) || (!p.sizes.length && outOf(p.id,""))) p = {...p, sold:true};
@@ -2012,9 +2108,6 @@ function openProduct(id){
       ${action}
     </div></div>`;
   showDialog(m);
-  const closeM=()=>{ m.querySelectorAll("video").forEach(v=>v.pause()); m.hidden=true; };
-  m.onclick = e=>{ if(e.target===m) closeM(); };
-  $("#closeModal").onclick = closeM;
   if(p.photos && p.photos.length>1){
     const G=p.photos, track=m.querySelector(".gal-track"), cnt=m.querySelector(".gal-count"); let gi=0;
     const thumbs=m.querySelector(".gal-thumbs");
@@ -2035,7 +2128,7 @@ function openProduct(id){
   if(add) add.onclick=()=>{
     const ex = cart.find(l=>l.id===p.id && l.size===size);
     if(ex){ if(p.line!=="obnova") ex.qty++; } else cart.push({id:p.id,size,qty:1});
-    saveCart(); m.hidden=true; toast("Добавлено в корзину"); openCart();
+    saveCart(); toast("Добавлено в корзину"); closeProduct(true);
   };
   const rf=$("#reqForm");
   if(rf) rf.onsubmit=e=>{e.preventDefault();const v=$("#reqTg").value.trim(),msg=$("#reqMsg");
@@ -2735,16 +2828,15 @@ async function checkShop(){
   if(!CONFIG.api || location.protocol==="file:") return;
   SHOP_AT=Date.now();
   const request=++shopRequest;
-  let d=null, openId, previousPhotos;
+  let d=null;
   try{
     const r=await fetch(CONFIG.api+"?a=stock&t="+Date.now(),{cache:"no-store"});  // t= — чтобы CDN не отдал старую копию
     // ответ пришёл через CDN Gcore (у него свои заголовки) — значит, посетитель с VPN или из-за границы
     VIA_CDN=!!(r.headers.get("x-shard")||r.headers.get("x-id"));
     d=r.ok ? await r.json() : null;
-    if(request!==shopRequest || !d || !d.orders) return;
-    openId=$("#modal:not([hidden]) [data-product-id]")?.dataset.productId;
-    if(openId) previousPhotos=JSON.stringify(PRODUCTS.find(p=>p.id===openId)?.photos);
-    API_ON=true;
+    if(request!==shopRequest) return;
+    if(!d || !d.orders) throw new Error("Stock unavailable");
+    API_ON=true; stockFailed=false;
     if($("#oConsentField")) $("#oConsentField").hidden=false;
     PAY_ON=!!d.pay; SOLD=new Set(d.sold||[]); HELD=new Set(d.held||[]); HIDDEN=new Set(d.hidden||[]); OUT=(d.out&&typeof d.out==="object")?d.out:{};
     if(d.galleries){
@@ -2762,7 +2854,11 @@ async function checkShop(){
         PRODUCTS.push({id:it.id, line:it.line, name:it.name, price:it.price, sizes:it.sizes||[], desc:it.desc||"", note:it.note||"", limited:!!it.limited, photos:photos.length?photos:undefined, kind:"tee", color:"#1a1816", ink:"#efe8dc", custom:true});
       });
     }
-  }catch(e){ return; }
+  }catch(e){
+    if(request!==shopRequest) return;
+    if(!API_ON){stockFailed=true;const {item}=readRoute();if(item) syncProduct(item);}
+    return;
+  }
   const before=cart.length;
   cart=cart.filter(l=>PRODUCTS.some(p=>p.id===l.id) && !SOLD.has(l.id) && !outOf(l.id,l.size));
   if(cart.length!==before){
@@ -2777,17 +2873,12 @@ async function checkShop(){
   }
   // витрину перерисовываем, только если что-то изменилось: первая загрузка, продажа, новый товар
   const sig=JSON.stringify([[...SOLD].sort(),[...HELD].sort(),[...HIDDEN].sort(),OUT,d.items||[],d.galleries||{}]);
+  const {item}=readRoute();
+  if(item) syncProduct(item);
   if(sig===SHOP_SIG) return; SHOP_SIG=sig;
-  const v=(location.hash||"#home").slice(1);
-  // При первой загрузке карточку иногда открывают раньше, чем приходит ответ сервера.
-  if(openId && previousPhotos!==JSON.stringify(PRODUCTS.find(p=>p.id===openId)?.photos)){
-    const selected=$("#modal [data-size][aria-pressed=true]")?.dataset.size;
-    openProduct(openId);
-    if(selected) Array.from(document.querySelectorAll("#modal [data-size]")).find(b=>b.dataset.size===selected && !b.disabled)?.click();
-  }
-  if(v==="art") renderArt();
-  if(v==="obnova") renderObnova();
-  if(v==="merch" && app.querySelector("[data-tab]")){ const on=app.querySelector('[data-tab][aria-selected="true"]'); renderMerch(on?on.dataset.tab:"all"); }
+  if(currentSection==="art") renderArt();
+  if(currentSection==="obnova") renderObnova();
+  if(currentSection==="merch") renderMerch(currentPage.split("/")[1]||"all");
 }
 async function submitOrder(f, resetPromo){
   const msg=$("#orderMsg"), btn=f.querySelector("button[type=submit]"), val=id=>$("#"+id).value.trim();
@@ -3161,7 +3252,7 @@ $("#openCart").onclick=()=>openCart();
 $("#openMenu").onclick=()=>$("#menu").hidden=false;
 $("#closeMenu").onclick=()=>$("#menu").hidden=true;
 document.addEventListener("keydown",e=>{ if(!$("#modal").hidden && window.__gal && (e.key==="ArrowLeft"||e.key==="ArrowRight")){ window.__gal(window.__galI()+(e.key==="ArrowRight"?1:-1)); return; }
-  if(e.key==="Escape"){$("#modal").querySelectorAll("video").forEach(v=>v.pause());$("#modal").hidden=true;closeCart();$("#menu").hidden=true;}});
+  if(e.key==="Escape"){if(!$("#modal").hidden) $("#closeModal")?.click();closeCart();$("#menu").hidden=true;}});
 const cur=$("#cursor");
 if(matchMedia("(hover:hover)").matches){
   addEventListener("mousemove",e=>{cur.style.opacity=1;cur.style.left=e.clientX+"px";cur.style.top=e.clientY+"px";cur.classList.toggle("big",!!e.target.closest("a,button,canvas,input,textarea,label"));});
@@ -3175,17 +3266,14 @@ function syncTop(){
 addEventListener("scroll",()=>{ $(".top").classList.toggle("solid",scrollY>40); syncTop(); },{passive:true});
 $("#toTop").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
 saveCart();
-const ROUTES=["home","obnova","merch","art","projects","world","streets","club","tattoo","events","privacy","consent","my"];
-let start=(location.hash||"#home").slice(1);
-if(myImport(start)) start="my";   // открыли личную ссылку на заказ
-go(ROUTES.includes(start)?start:"home", false, start);
-/* «Назад»/«Вперёд» в браузере и ручная правка адреса: показываем нужный раздел, закрываем карточку, корзину и меню */
-addEventListener("popstate",()=>{ let v=(location.hash||"#home").slice(1); if(myImport(v)) v="my"; const m=$("#modal"); m.querySelectorAll("video").forEach(x=>x.pause()); m.hidden=true; closeCart(); go(ROUTES.includes(v)?v:"home", false, v); });
+restoreLocation();
+addEventListener("popstate",restoreLocation);
+addEventListener("hashchange",restoreLocation);
 checkPayReturn();
-checkShop();
+if(!SHOP_AT) checkShop();
 showPayBar();
 document.addEventListener("visibilitychange",()=>{ refreshShop(); if(document.visibilityState==="visible" && (location.hash||"")==="#my" && $("#myList")) loadMy(); });
-setInterval(()=>{ const v=(location.hash||"#home").slice(1); if(v==="obnova"||v==="merch") refreshShop(); },30000);
+setInterval(()=>{ if(["obnova","merch","art"].includes(currentSection)) refreshShop(); },30000);
 gateLoader();
 </script>
 </body></html>
