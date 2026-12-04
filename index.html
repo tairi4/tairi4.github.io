@@ -630,6 +630,12 @@ footer.wrap > *{width:100%;max-width:1600px;margin-inline:auto}
 <noscript><style>.loader{display:none}</style></noscript>
 <style>
 .drop-cover{display:block;position:relative;flex:1;min-height:0;isolation:isolate;overflow:hidden;text-decoration:none}
+.cover-speaker{position:absolute;z-index:3;right:clamp(22px,6.6vw,48px);bottom:clamp(23px,7vw,42px);display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid #fff6;border-radius:50%;background:#090909a6;color:#fff;cursor:pointer}
+.cover-speaker svg{width:24px;height:24px;pointer-events:none}
+.cover-speaker:not([aria-disabled="true"]):hover,.cover-speaker:focus-visible{border-color:var(--flame);outline:2px solid var(--flame);outline-offset:2px}
+.cover-speaker .speaker-on,.cover-speaker[data-playing="true"] .speaker-off{display:none}
+.cover-speaker[data-playing="true"] .speaker-on{display:inline}
+.cover-speaker[data-playing="true"]{cursor:default}
 .drop-cover picture,.drop-cover picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .drop-layout{position:absolute;inset:0;z-index:1}
 .drop-layout .drop-layer{position:absolute;height:auto;pointer-events:none}
@@ -1731,6 +1737,11 @@ function renderHome(){
         <span class="drop-button">Смотреть вещи</span>
       </div>
     </a>
+    <button id="coverSpeaker" type="button" class="cover-speaker" aria-label="Включить музыку" data-playing="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 5 6 9H3v6h3l5 4V5Z"/><path class="speaker-off" d="m16 9 5 6m0-6-5 6"/><path class="speaker-on" d="M15.5 9.5a3.6 3.6 0 0 1 0 5m2.8-7.7a7.4 7.4 0 0 1 0 10.4"/>
+      </svg>
+    </button>
     <audio id="coverMusicTrack" preload="none" loop hidden aria-hidden="true"></audio>
   </section>
   <section class="drop-intro" aria-label="О выпуске">
@@ -3023,7 +3034,7 @@ function fireSound(getHeat, fileUrl){
 
 /* Трек только на обложке. Автозапуск, если его разрешает браузер. */
 function bindCoverMusic(){
-  const audio=$("#coverMusicTrack"), cover=app.querySelector(".drop-cover");
+  const audio=$("#coverMusicTrack"), trigger=$("#coverSpeaker"), cover=app.querySelector(".drop-cover");
   const overlays=["#modal","#drawer","#menu","#burn"].map(selector=>$(selector)).filter(Boolean);
   audio.src=location.hostname==="tairi4.github.io"
     ? "https://tahiry.world/sound/cover-forgive.m4a"
@@ -3048,25 +3059,28 @@ function bindCoverMusic(){
       if(level()===0) audio.pause();
     }).catch(error=>{
       if(error.name==="NotAllowedError") needsGesture=true;
+      else if(fromGesture && !disposed && error.name!=="AbortError") toast("Не удалось включить музыку. Попробуй ещё раз.");
     }).finally(()=>{pending=false;});
   }
   const queue=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;update();});};
   const observer=new MutationObserver(()=>update());
   overlays.forEach(el=>observer.observe(el,{attributes:true,attributeFilter:["hidden"]}));
-  function gesture(event){
-    if(!event.isTrusted||event.target.closest?.("a,button,input,select,textarea,[role=button]")) return;
-    if(event.type==="keydown"&&(event.repeat||!["Enter"," "].includes(event.key))) return;
-    update(true);
-  }
+  const paint=playing=>{
+    trigger.dataset.playing=String(playing);
+    trigger.setAttribute("aria-label",playing?"Музыка играет":"Включить музыку");
+    if(playing)trigger.setAttribute("aria-disabled","true");
+    else trigger.removeAttribute("aria-disabled");
+  };
+  trigger.addEventListener("click",()=>{if(audio.paused)update(true);},{signal});
+  audio.addEventListener("playing",()=>paint(true),{signal});
+  audio.addEventListener("pause",()=>paint(false),{signal});
+  audio.addEventListener("error",()=>paint(false),{signal});
   window.addEventListener("scroll",queue,{passive:true,signal});
   window.addEventListener("resize",queue,{signal});
   document.addEventListener("visibilitychange",()=>update(),{signal});
   window.addEventListener("pagehide",()=>audio.pause(),{signal});
   window.addEventListener("pageshow",queue,{signal});
   window.addEventListener("hashchange",()=>update(),{signal});
-  for(const name of ["pointerup","touchend","click","keydown"]){
-    document.addEventListener(name,gesture,{passive:true,signal});
-  }
   queue();
   return ()=>{
     disposed=true; controls.abort(); observer.disconnect();
