@@ -77,8 +77,12 @@ h1,h2,h3{text-wrap:balance;margin:0}
 .vf-can{position:absolute;max-width:none;clip-path:inset(55.7% 0 0 0);
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent),linear-gradient(0deg,transparent,#000 12%);-webkit-mask-composite:source-in;
   mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent),linear-gradient(0deg,transparent,#000 12%);mask-composite:intersect}
-.vf-video{position:absolute;left:0;top:0;width:4px;height:4px;opacity:.01;pointer-events:none}
-.vf-gl{position:absolute;pointer-events:none}
+.vf-flame{position:absolute;overflow:hidden;pointer-events:none;mix-blend-mode:screen;isolation:isolate;
+  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 15%);mask-image:linear-gradient(to bottom,transparent,#000 15%)}
+.vf-flame .vf-video,.vf-flame .vf-loop{position:absolute;inset:0 auto auto 0;width:100%;height:100%;max-width:none;object-fit:fill;pointer-events:none;filter:contrast(1.13)}
+.vf-flame .vf-video{opacity:0}
+.vf-flame.is-playing .vf-video{opacity:1}
+.vf-flame.is-playing .vf-loop{visibility:hidden}
 .vf-glow{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,120,30,.5),rgba(255,60,0,0) 70%);pointer-events:none;opacity:.4}
 .vfire + #fire{z-index:1;background:transparent}
 .hero-text{position:absolute;z-index:2;left:var(--gut);right:var(--gut);bottom:clamp(28px,6svh,64px);display:flex;justify-content:space-between;align-items:flex-end;gap:20px;pointer-events:none;flex-wrap:wrap}
@@ -205,6 +209,12 @@ img.lt{display:block;width:auto;max-width:100%;height:auto}
 .modal-pic img{position:absolute;inset:7%;width:86%;height:86%;object-fit:contain}
 .line .th img{width:100%;height:100%;object-fit:cover}
 .item .pic.sq{aspect-ratio:1/1}
+/* Merchandise artwork shares a portrait frame; long names must not widen one column. */
+.merch-grid .item,.merch-grid .item .row{min-width:0}
+.merch-grid .item .name,.merch-grid .item .meta{overflow-wrap:anywhere}
+.merch-grid .item .pic{width:100%;aspect-ratio:4/5}
+@media (max-width:760px){.merch-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 .item .pic img.fill{inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%}
 .modal-pic img.fill{inset:0;width:100%;height:100%}
 
@@ -218,6 +228,11 @@ img.lt{display:block;width:auto;max-width:100%;height:auto}
 .modal-gal .modal-pic{width:100%;flex:none;overflow:hidden}
 .gal-track{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .gal-track::-webkit-scrollbar{display:none}
+.gal-track.can-zoom{touch-action:pan-x pan-y}
+.gal-track.can-zoom .gal-slide{overflow:hidden}
+.gal-zoom-image{user-select:none;-webkit-user-drag:none;transform-origin:center}
+.gal-track.is-magnified{touch-action:none;cursor:grab}
+.gal-track.is-magnified:active{cursor:grabbing}
 .gal-slide{flex:none;width:100%;height:100%;position:relative;scroll-snap-align:start;scroll-snap-stop:always}
 .modal-pic .gal-slide img,.modal-pic .gal-slide video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;display:block}
 .gal-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:40px;height:40px;border:0;border-radius:50%;background:rgba(6,6,6,.55);color:var(--bone);font-size:22px;line-height:1}
@@ -521,7 +536,7 @@ footer a:hover{color:var(--flame)}
 .cursor{position:fixed;left:0;top:0;z-index:100;width:14px;height:14px;border-radius:50%;background:var(--flame);pointer-events:none;mix-blend-mode:screen;opacity:0;
   transform:translate(-50%,-50%);transition:width .2s,height .2s,background .2s;box-shadow:0 0 18px 4px rgba(255,95,20,.55)}
 .cursor.big{width:44px;height:44px;background:rgba(255,95,20,.35)}
-@media (hover:none){.cursor{display:none}}
+@media (max-width:760px),(hover:none),(pointer:coarse){.cursor{display:none!important}}
 
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);transform:translateX(-50%);z-index:95;background:var(--bone);color:var(--ink);padding:12px 18px;font-size:14px;font-weight:600}
 
@@ -617,7 +632,78 @@ footer.wrap > *{width:100%;max-width:1600px;margin-inline:auto}
 @media (prefers-reduced-motion:reduce){.ld-dj,.ld-bob,.ld-disc,.ld-head{animation:none}}
 </style>
 <noscript><style>.loader{display:none}</style></noscript>
-</head><body>
+<style>
+.drop-cover{position:relative;flex:1;min-height:0;isolation:isolate;overflow:hidden}
+.drop-cover picture,.drop-cover picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.drop-layout{position:absolute;inset:0;z-index:1}
+.drop-layout .drop-layer{position:absolute;height:auto;pointer-events:none}
+.drop-issue{left:45.56%;top:25.9%;width:26.2%;max-height:8.8%;object-fit:contain;object-position:left center}
+.drop-line1{left:44.79%;top:35.62%;width:25.8%}
+.drop-line2{left:45.63%;top:53.16%;width:40.42%}
+.drop-button{position:absolute;left:45.56%;top:78.12%;display:grid;place-items:center;min-height:44px;width:15.556%;height:7.57%;background:#ff722e;color:#151310;border:0;text-decoration:none;text-transform:uppercase;font:700 clamp(12px,1.05vw,16px)/1 var(--body)}
+.drop-button:hover{background:#ff914e}
+.drop-intro{padding:clamp(30px,5vw,68px) var(--gut) clamp(24px,3vw,38px);background:var(--ink)}
+.drop-intro h2{font-family:var(--display);font-size:clamp(29px,4vw,48px);font-weight:700;letter-spacing:-.04em;line-height:1.04;margin:0 0 12px}
+.drop-intro p + p{margin-top:12px}
+.drop-intro p{color:var(--bone);font-size:clamp(16px,1.7vw,21px);line-height:1.5;max-width:49ch;margin:0}
+.drop-range{padding:clamp(14px,2.5vw,28px) var(--gut) clamp(18px,3vw,34px);scroll-margin-top:58px;border-top:1px solid var(--line)}
+.drop-product{display:block;text-decoration:none;width:min(100%,850px);padding:0;background:transparent;border:0;text-align:left;color:inherit}
+.drop-product-title{display:grid;place-items:center;margin:0}
+.drop-product-title img{width:clamp(240px,32vw,420px);height:auto;max-width:100%}
+.drop-product-sub{display:flex;align-items:center;gap:12px 26px;flex-wrap:wrap;margin-top:13px;font-size:clamp(16px,1.8vw,20px)}
+.drop-product-price{white-space:nowrap;font-variant-numeric:tabular-nums}
+.drop-product-open{display:inline-grid;place-items:center;min-height:32px;padding:0 12px;background:#ff722e;color:#151310;font:400 clamp(11px,.9vw,13px)/1 var(--body);letter-spacing:.045em;text-transform:uppercase;white-space:nowrap}
+.drop-product:hover .drop-product-open,.drop-product:focus-visible .drop-product-open{background:#ff914e}
+.drop-shirts{position:relative;display:block;width:100%;aspect-ratio:1.9;margin-top:clamp(9px,1.8vw,20px);isolation:isolate}
+.drop-shirts svg{position:absolute;height:auto;filter:drop-shadow(0 6px 6px rgba(0,0,0,.62));overflow:visible}
+.drop-shirt-back{left:0;top:3%;width:60%;z-index:2}
+.drop-shirt-front{right:0;top:3%;width:60%;z-index:1}
+@media(max-width:720px){.drop-shirts{aspect-ratio:1.75}}
+
+/* Фото выпуска без видимых подписей, оригиналы открываются отдельно. */
+/* Обычная прокрутка: липкая витрина только на время двух кадров. */
+body:has(.drop-scroll){overflow-x:clip}
+.drop-scroll .drop-range{padding:0;scroll-margin-top:var(--drop-top,60px)}
+.drop-scroll::after{content:"";display:block;height:clamp(420px,73svh,630px)}
+.drop-scroll .drop-sticky{position:sticky;top:var(--drop-top,60px);background:var(--ink)}
+.drop-scroll .drop-pin{display:grid;place-items:center;padding:clamp(13px,2.1svh,22px) var(--gut) clamp(15px,2.4svh,25px)}
+.drop-scroll .drop-product{width:min(100%,53svh,620px)}
+.drop-scroll .drop-story-grid{width:min(100%,54svh,620px);margin-inline:auto}
+.drop-scroll .drop-story{padding-block:clamp(12px,2.1svh,24px)}
+@media(max-height:680px){
+  .drop-scroll .drop-story-grid{width:min(100%,45svh,620px)}
+  .drop-scroll .drop-product-title img{width:min(240px,36svh)}
+}
+@media(min-width:721px){
+  .drop-scroll .drop-product{width:min(100%,52svh,620px)}
+  .drop-scroll .drop-story-grid{width:min(100%,46svh,620px)}
+  .drop-scroll .drop-product-title img{width:min(420px,36svh)}
+}
+.drop-scroll .drop-shirts{aspect-ratio:1.34;margin-top:clamp(5px,1.1svh,12px)}
+.drop-scroll .drop-shirt-back,.drop-scroll .drop-shirt-front{top:50%;transform:translateY(-50%)}
+.drop-scroll .drop-product-sub{justify-content:center;margin-top:clamp(5px,1.1svh,12px)}
+.drop-story{background:#efe8dc;padding:clamp(12px,2.8vw,26px) var(--gut) clamp(24px,5vw,64px)}
+.drop-story-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,2.4vw,36px);max-width:980px}
+.drop-story-grid a{display:block;cursor:zoom-in}
+.drop-story-grid a:focus-visible{outline:2px solid #13100e;outline-offset:3px}
+.drop-story-grid img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;background:#fff}
+.drop-fire-tail{height:calc(min(100svh,940px) - clamp(56px,12svh,108px));min-height:460px}
+.drop-compact-ticker .checker{height:10px;background-size:10px 10px}
+.drop-compact-ticker .led{padding:3px 0}
+.drop-compact-ticker .led canvas{height:clamp(18px,2.1vw,26px)}
+@media(min-width:721px){.hero:has(> .drop-cover){height:calc(min(100svh,940px) - 16px - clamp(48px,7.1vw,98px) - 2*clamp(2px,.4vw,6px) + 18px + clamp(18px,2.1vw,26px));min-height:490px}}
+
+@media(max-width:720px){
+.hero:has(> .drop-cover){height:auto;min-height:0}
+.drop-cover{flex:none;aspect-ratio:720 / 1146.5}
+.drop-cover picture img{object-fit:contain;object-position:center}
+.drop-layout{inset:0}
+.drop-issue{left:4.726%;top:5.09%;width:58.3%;max-height:none}
+.drop-line1{left:6.7526%;top:12.72%;width:48.035%}
+.drop-line2{left:7.419%;top:23.47%;width:72.788%}
+.drop-button{left:6.047%;top:38.02%;width:44.65%;height:7.156%;font-size:clamp(12px,3.056vw,22px)}
+}
+</style></head><body>
 
 <!-- ================= ЗАСТАВКА ЗАГРУЗКИ ================= -->
 <div class="loader" id="loader" role="progressbar" aria-label="Загрузка сайта" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -1376,7 +1462,7 @@ const CONFIG = {
   announce: { on:true, button:"Перейти",
     title:"ОБНОВА часть 4 — уже в наличии!",
     text:"Рубрика, в которой Таири даёт одежде новую жизнь, кастомизируя ее своими авторскими дизайнами с помощью печати шелкографией и машинной вышивки. Каждая вещь в единственном экземпляре!" },
-  fireVideo: ["video/fire.webm","video/fire.mp4"],   // видео пламени на чёрном фоне; null — огонь на WebGL
+  fireVideo: ["drop-we-are-still-here/drop-fire-loop.mp4","video/fire.webm"],   // видео пламени на чёрном фоне; null — огонь на WebGL
   fireSound: "sound/fire.mp3"   // запись костра рядом с сайтом; null — синтез в браузере
 };
 
@@ -1387,7 +1473,18 @@ const LED_TEXT = "DON'T FORGET THE STREETS  *  ";
    line: obnova (1/1) | art
    sizes: список размеров; для вещей 1/1 — один размер
    price: null — «цена по запросу» */
+IMG.drop_long_back="drop-we-are-still-here/long-back.jpg";
+IMG.drop_long_front="drop-we-are-still-here/long-front.jpg";
+IMG.drop_long_sleeve="drop-we-are-still-here/long-sleeve.jpg";
+const DROP_FULL_PHOTOS=Object.freeze({
+  drop_long_back:{src:"drop-we-are-still-here/long-back-full.jpg",label:"Спинка"},
+  drop_long_front:{src:"drop-we-are-still-here/long-front-full.jpg",label:"Перед"},
+  drop_long_sleeve:{src:"drop-we-are-still-here/long-sleeve-full.jpg",label:"Рукав"}
+});
 const PRODUCTS = [
+  {id:"tahiry-we-are-still-here-longsleeve",line:"longsleeve",photos:["drop_long_back","drop_long_front","drop_long_sleeve"],name:"мы всё ещё здесь",price:null,sizes:["S","M","L","XL","2XL"],soon:true,
+   desc:"лонгслив по мотивам ставшего знаменитым выселенного дома, граффити TAHIRY на нём и пейзажа вокруг.\n\nна груди окно с персонажем в капюшоне, машущим рукой. если приглядеться, его можно заметить и сзади.",
+   bullets:["свободный крой без резинок","100% хлопок, 205 г","качественные принты, напечатанные методом шелкографии","фирменная бирка TAHIRY","стикеры в подарок"],note:"Наличие уточняется."},
   /* Обнова 1/1: photos — фото по порядку, первое идёт на карточку.
      Новая партия (24 вещи) — сверху, в том порядке, в каком присланы; ниже — вещи прошлых частей */
   {id:"o9", line:"obnova", photos:["ob_steinbach_1","ob_steinbach_2","ob_steinbach_3"], name:"кастомизированный свитшот «steinbachgruppe»", price:4500, sizes:["L"],
@@ -1494,6 +1591,7 @@ PRODUCTS.forEach(p=>{ if(p.photos) p.photos=p.photos.filter(k=>IMG[k]||IMG[k+"_s
 const OBNOVA_TEXT = "ОБНОВА — рубрика, в которой Таири даёт старой одежде новую жизнь с помощью кастомизации: шелкография, машинная вышивка и другие способы. Каждая вещь в одном экземпляре.";
 const MERCH_TABS = [
   {id:"all",    label:"Все товары", note:""},
+  {id:"longsleeve", label:"Мы всё ещё здесь", note:""},
   {id:"obnova", label:"Обнова 1/1", note:OBNOVA_TEXT},   // те же вещи, что в разделе «Обнова»
   {id:"hoodie", label:"Худи-балахоны", note:"Лимитированные балахоны."},
   {id:"caps",   label:"Кепки", note:"Кепки с вышивкой."},
@@ -1621,10 +1719,43 @@ const app = $("#app");
 function renderHome(){
   app.innerHTML = `
   <section class="hero grain" aria-label="TAHIRY">
-    <div class="hero-top">
+    <div class="hero-top drop-compact-ticker">
       <div class="checker" aria-hidden="true"></div>
       <div class="led" role="img" aria-label="Светодиодное табло: ${LED_TEXT.replace(/\*/g,"").replace(/\s+/g," ").trim()}"><canvas id="led"></canvas></div>
     </div>
+    <div class="drop-cover">
+      <picture><source media="(max-width:720px)" srcset="drop-we-are-still-here/cover-mobile.jpg"><img src="drop-we-are-still-here/cover-desktop.jpg" alt="Двое в лонгсливах на фоне дома" fetchpriority="high"></picture>
+      <div class="drop-layout">
+        <img class="drop-layer drop-issue" src="drop-we-are-still-here/issue.png" alt="Новый выпуск TAHIRY">
+        <h1 class="drop-title" aria-label="Мы всё ещё здесь"><img class="drop-layer drop-line1" src="drop-we-are-still-here/line1.png" alt=""><img class="drop-layer drop-line2" src="drop-we-are-still-here/line2.png" alt=""></h1>
+        <a class="drop-button" href="#tahiry-drop">Смотреть вещи</a>
+      </div>
+    </div>
+  </section>
+  <section class="drop-intro" aria-label="О выпуске">
+    <p>одинокая панелька стоит посреди несуразных стекляшек. смотришь на неё и что-то напоминает родной двор. снег под фонарями, подъезд, в который возвращался каждый день</p>
+    <p>дом уже сносят. через несколько дней его не будет, а то, как мы тогда жили останется внутри нас</p>
+  </section>
+  <div class="drop-sequence">
+  <div class="drop-sticky">
+  <section class="drop-range" id="tahiry-drop" aria-label="Лонгслив">
+    <div class="drop-pin">
+    <a class="drop-product" href="#home/item/tahiry-we-are-still-here-longsleeve" data-open="tahiry-we-are-still-here-longsleeve" aria-haspopup="dialog">
+      <span class="drop-product-title"><img src="drop-we-are-still-here/drop-long-title.png" alt="Белый лонгслив"></span>
+      <span class="drop-shirts"><svg class="drop-shirt-front" viewBox="29 102 303 249" aria-hidden="true"><defs><clipPath id="drop-clip-front"><path d="M149 107 Q168 111 181 110 Q200 110 212 106 C226 113 239 117 248 122 Q255 125 258 135 L327 325 Q328 329 322 331 L291 339 Q288 341 285 334 L262 278 L265 341 Q266 347 262 346 Q184 352 97 346 Q93 347 93 341 L96 279 L73 335 Q72 340 67 338 L35 331 Q31 330 33 324 L101 134 Q105 123 119 120 Z"/></clipPath></defs><image href="drop-we-are-still-here/long-front.jpg" width="360" height="450" clip-path="url(#drop-clip-front)"/></svg><svg class="drop-shirt-back" viewBox="29 102 303 249" aria-hidden="true"><defs><clipPath id="drop-clip-back"><path d="M148 106 C162 106 174 114 194 108 L213 106 C225 112 239 117 248 122 Q255 125 259 137 L327 326 Q327 329 322 330 L290 338 Q287 340 286 333 L263 278 L264 337 Q266 347 261 346 Q187 352 96 346 Q92 347 93 340 L96 278 L73 336 Q72 340 67 339 L35 330 Q31 329 33 325 L101 133 Q105 123 119 120 Z"/></clipPath></defs><image href="drop-we-are-still-here/long-back.jpg" width="360" height="450" clip-path="url(#drop-clip-back)"/></svg></span>
+      <span class="drop-product-sub"><span class="label">Скоро</span><span class="drop-product-open">Выбрать размер</span></span>
+    </a>
+    </div>
+  </section>
+  <section class="drop-story" aria-label="Фото дома и рисунок для печати">
+    <div class="drop-story-grid">
+      <a href="drop-we-are-still-here/house-full.png" target="_blank" rel="noopener" aria-label="Открыть фото дома в полном размере"><img src="drop-we-are-still-here/house.jpg" alt="Чёрно-белый кадр дома" width="960" height="960" loading="lazy"></a>
+      <a href="drop-we-are-still-here/print-full.png" target="_blank" rel="noopener" aria-label="Открыть рисунок для печати в полном размере"><img src="drop-we-are-still-here/print.jpg" alt="Рисунок дома для шелкографии" width="841" height="1050" loading="lazy"></a>
+    </div>
+  </section>
+  </div>
+  </div>
+  <section class="hero grain drop-fire-tail" aria-label="Горящая мусорка">
     <div class="hero-stage">
       <canvas id="fire" role="img" aria-label="Горящий оранжевый мусорный бак с граффити-мордой. Нажмите, чтобы раздуть огонь"></canvas>
       <div class="hero-text">
@@ -1646,7 +1777,57 @@ function renderHome(){
   ${panel("tattoo","bg-tat","Тату","Street Tattoo: эскизы, вдохновленные эстетикой улиц, крыш, заборов и заводов в грубых контурах и минималистичности.","Смотреть эскизы")}
 
   ${footer()}`;
+  startDropScroll($(".drop-sequence"));
   startFire($("#fire"));
+  $(".drop-button").addEventListener("click", e=>{e.preventDefault(); $("#tahiry-drop").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});});
+}
+let dropScrollEvents;
+function startDropScroll(section){
+  dropScrollEvents?.abort();
+  if(!section || !CSS.supports("selector(body:has(main))") || !CSS.supports("overflow-x","clip")) return;
+  const motion=matchMedia("(min-height: 580px) and (prefers-reduced-motion: no-preference)");
+  const pin=section.querySelector(".drop-sticky"), header=$(".top");
+  const back=section.querySelector(".drop-shirt-back"), front=section.querySelector(".drop-shirt-front");
+  const controller=dropScrollEvents=new AbortController(), {signal}=controller;
+  const clamp=x=>Math.min(1,Math.max(0,x)), lerp=(a,b,t)=>a+(b-a)*t;
+  const smooth=(x,a,b)=>{ const t=clamp((x-a)/(b-a)); return t*t*(3-2*t); };
+  let queued=false, headerHeight=60;
+  const paint=(el,x,y,scale,z)=>{
+    el.style.transform=`translate3d(${x.toFixed(2)}%,${(y-50).toFixed(2)}%,0) scale(${scale.toFixed(3)})`;
+    el.style.zIndex=z;
+  };
+  const update=()=>{
+    queued=false;
+    if(!section.isConnected){ controller.abort(); return; }
+    if(!motion.matches) return;
+    const distance=Math.max(1,section.clientHeight-pin.offsetHeight);
+    const p=clamp((headerHeight-section.getBoundingClientRect().top)/distance);
+    const showBack=smooth(p,.015,.25);
+    const backOut=smooth(p,.33,.54), frontIn=smooth(p,.42,.64);
+    const settle=smooth(p,.72,.98), left=1-settle;
+    // Keep both cutouts opaque: the outgoing view moves into the side position.
+    // Change the layer order only when the two silhouettes are separated.
+    const frontOnTop=p>=.48;
+    paint(back,lerp(33.33*showBack,-18.3,backOut)*left,
+      lerp(-3*showBack,7,backOut)*left,lerp(1,lerp(lerp(1,1.48,showBack),.64,backOut),left),frontOnTop?1:2);
+    paint(front,lerp(18.3*showBack,-33.33,frontIn)*left,
+      lerp(7*showBack,-3,frontIn)*left,lerp(1,lerp(lerp(1,.64,showBack),1.48,frontIn),left),frontOnTop?2:1);
+  };
+  const schedule=()=>{ if(!queued){queued=true;requestAnimationFrame(update);} };
+  const setup=()=>{
+    const active=motion.matches;
+    section.classList.toggle("drop-scroll",active);
+    if(!active){
+      for(const img of [back,front]) for(const prop of ["transform","z-index"]) img.style.removeProperty(prop);
+      return;
+    }
+    headerHeight=Math.round(header?.getBoundingClientRect().height||60);
+    section.style.setProperty("--drop-top",`${headerHeight}px`);schedule();
+  };
+  addEventListener("scroll",schedule,{passive:true,signal});
+  addEventListener("resize",setup,{passive:true,signal});
+  motion.addEventListener("change",setup,{signal});
+  setup();
 }
 function panel(go, cls, title, sub, cta){
   const art = {obnova:PANEL_ART.obnova, merch:PANEL_ART.merch, art:PANEL_ART.artPhoto, projects:PANEL_ART.projPhoto, world:PANEL_ART.worldPhoto, tattoo:PANEL_ART.tatPhoto}[go];
@@ -1704,12 +1885,12 @@ function shopState(p){
   return SOLD.has(p.id) ? null : p;
 }
 function card(p, page=p.line==="art"?"art":"obnova"){
-  const squarePic = p.line!=="obnova" && (p.photo || p.fill || MERCH_LINES.has(p.line));
+  const squarePic = p.line!=="obnova" && p.line!=="longsleeve" && (p.photo || p.fill || MERCH_LINES.has(p.line));
   const badge = p.sold ? `<span class="badge dim">продано</span>` : p.held ? `<span class="badge">бронь</span>` : p.line==="obnova" ? `<span class="badge">1/1</span>` : p.soon ? `<span class="badge dim">скоро</span>` : p.oldPrice ? `<span class="badge">−${Math.round((1-p.price/p.oldPrice)*100)}%</span>` : p.fresh ? `<span class="badge dim">новое</span>` : p.limited ? `<span class="badge dim">лимит</span>` : "";
   const meta = p.line==="obnova" ? `Один экземпляр, ${/^один размер$/i.test(p.sizes[0]||"")?"один размер":"размер "+p.sizes[0]}` : p.line==="art" ? p.sizes[0]+(p.year?` · ${p.year}`:"") : p.desc;
   return `<a class="item${p.sold||p.held?" sold":""}" href="#${page}/item/${encodeURIComponent(p.id)}" data-open="${p.id}">
     <div class="pic${squarePic?" sq":""}">${badge}${pic(p)}</div>
-    <div class="row"><span class="name">${nbsp(p.name)}</span><span class="price">${p.oldPrice?`<s>${rub(p.oldPrice)}</s> `:""}${p.sold?"продано":p.held?"бронь":p.price?rub(p.price):"по запросу"}</span></div>
+    <div class="row"><span class="name">${nbsp(p.name)}</span>${p.soon && p.price===null?"":`<span class="price">${p.oldPrice?`<s>${rub(p.oldPrice)}</s> `:""}${p.sold?"продано":p.held?"бронь":p.price?rub(p.price):"по запросу"}</span>`}</div>
     <span class="meta">${meta}</span></a>`;
 }
 
@@ -1721,7 +1902,7 @@ function renderMerch(tab="all"){
       ${MERCH_TABS.map(t=>`<a class="tab" role="tab" aria-selected="${t.id===tab}" data-tab="${t.id}" data-go="${merchPage(t.id)}" href="#${merchPage(t.id)}">${t.label}</a>`).join("")}
     </div>
     ${T.note?`<p class="tab-note">${T.note}</p>`:""}
-    <div class="grid">${list.map(p=>card(p, merchPage(tab))).join("")}</div></section>${footer()}`;
+    <div class="grid merch-grid">${list.map(p=>card(p, merchPage(tab))).join("")}</div></section>${footer()}`;
 }
 
 function renderObnova(){
@@ -1947,7 +2128,7 @@ let currentSection, currentPage, sectionFade, lastHash, cartOnReturn=null, produ
 const merchPage=tab=>tab==="all"?"merch":"merch/"+tab;
 function readRoute(hash=location.hash){
   const path=hash.slice(1) || "home";
-  const match=/^(obnova|art|merch(?:\/[a-z]+)?)\/item\/([^/]+)$/.exec(path);
+  const match=/^(home|obnova|art|merch(?:\/[a-z]+)?)\/item\/([^/]+)$/.exec(path);
   let item=null;
   if(match){try{item=decodeURIComponent(match[2]);}catch(e){return {page:match[1],item:null};}}
   const page=match?match[1]:path;
@@ -2074,6 +2255,90 @@ function syncProduct(id){
   $("#closeModal").onclick=()=>closeProduct();
   if(focusClose) $("#closeModal").focus({preventScroll:true});
 }
+function productGalleryImage(key, product, index){
+  const canZoom=product.id==="tahiry-we-are-still-here-longsleeve";
+  const photo=canZoom && Object.hasOwn(DROP_FULL_PHOTOS,key) ? DROP_FULL_PHOTOS[key] : null;
+  const alt=photo ? photo.label : `${product.name}, фото ${index+1} из ${product.photos.length}`;
+  return `<img${canZoom?' class="gal-zoom-image"':''} src="${photo?.src||IMG[key]||IMG[key+"_s"]}" alt="${alt}" decoding="async" draggable="false">`;
+}
+function bindGalleryZoom(track){
+  if(!track) return null;
+  let img=null,scale=1,x=0,y=0,gesture=null,mouse=null;
+  const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
+  const resolve=()=>{
+    const i=clamp(Math.round(track.scrollLeft/(track.clientWidth||1)),0,track.children.length-1);
+    return track.children[i]?.querySelector(".gal-zoom-image")||null;
+  };
+  function reset(){
+    if(img) img.style.removeProperty("transform");
+    img=null;scale=1;x=0;y=0;gesture=null;mouse=null;
+    track.classList.remove("is-magnified");
+  }
+  function apply(next,nx,ny){
+    if(!img) return;
+    const slide=img.parentElement,w=slide.clientWidth,h=slide.clientHeight;
+    if(!w||!h) return;
+    scale=clamp(next,1,3);
+    const fitted=Math.min(w/(img.naturalWidth||w),h/(img.naturalHeight||h));
+    const maxX=Math.max(0,((img.naturalWidth||w)*fitted*scale-w)/2);
+    const maxY=Math.max(0,((img.naturalHeight||h)*fitted*scale-h)/2);
+    x=clamp(nx,-maxX,maxX);y=clamp(ny,-maxY,maxY);
+    const zoomed=scale>1.003;
+    img.style.transform=zoomed?`translate3d(${x}px,${y}px,0) scale(${scale})`:"";
+    track.classList.toggle("is-magnified",zoomed);
+  }
+  const active=()=>{
+    const found=resolve();
+    if(found!==img){reset();img=found;}
+    return img;
+  };
+  const focal=(cx,cy)=>{
+    const b=img.parentElement.getBoundingClientRect();
+    return {x:cx-(b.left+b.width/2),y:cy-(b.top+b.height/2)};
+  };
+  const pinchInfo=(p,q)=>({px:(p.clientX+q.clientX)/2,py:(p.clientY+q.clientY)/2,d:Math.hypot(p.clientX-q.clientX,p.clientY-q.clientY)||1});
+  function beginPinch(t){
+    if(!active())return false;
+    track.scrollTo({left:img.parentElement.offsetLeft,behavior:"instant"});
+    const q=pinchInfo(t[0],t[1]), p=focal(q.px,q.py);
+    gesture={kind:"pinch",d:q.d,s:scale,ax:(p.x-x)/scale,ay:(p.y-y)/scale};
+    return true;
+  }
+  function beginPan(t){gesture={kind:"pan",px:t.clientX,py:t.clientY,bx:x,by:y};}
+  track.addEventListener("touchstart",e=>{
+    if(e.touches.length>=2){ if(beginPinch(e.touches)&&e.cancelable)e.preventDefault(); }
+    else if(scale>1.003&&active()){if(e.cancelable)e.preventDefault();beginPan(e.touches[0]);}
+  },{passive:false});
+  track.addEventListener("touchmove",e=>{
+    if(e.touches.length>=2){
+      if(gesture?.kind!=="pinch"&&!beginPinch(e.touches))return;
+      if(e.cancelable)e.preventDefault();
+      const q=pinchInfo(e.touches[0],e.touches[1]), p=focal(q.px,q.py), k=clamp(gesture.s*q.d/gesture.d,1,3);
+      apply(k,p.x-gesture.ax*k,p.y-gesture.ay*k);
+    }else if(gesture?.kind==="pan"&&scale>1.003){
+      if(e.cancelable)e.preventDefault();
+      const t=e.touches[0];apply(scale,gesture.bx+t.clientX-gesture.px,gesture.by+t.clientY-gesture.py);
+    }
+  },{passive:false});
+  track.addEventListener("touchend",e=>{
+    if(e.touches.length===1&&scale>1.003)beginPan(e.touches[0]);else gesture=null;
+    if(scale<=1.003&&e.touches.length===0)reset();
+  },{passive:true});
+  track.addEventListener("touchcancel",()=>{gesture=null;},{passive:true});
+  track.addEventListener("pointerdown",e=>{
+    if(e.pointerType!=="mouse"||e.button!==0||scale<=1.003||!img)return;
+    mouse={id:e.pointerId,px:e.clientX,py:e.clientY,bx:x,by:y};track.setPointerCapture(e.pointerId);
+  });
+  track.addEventListener("pointermove",e=>{if(mouse?.id===e.pointerId)apply(scale,mouse.bx+e.clientX-mouse.px,mouse.by+e.clientY-mouse.py);});
+  track.addEventListener("lostpointercapture",()=>{mouse=null;});
+  track.addEventListener("wheel",e=>{
+    if(!e.ctrlKey||!active())return;
+    if(e.cancelable)e.preventDefault();
+    const p=focal(e.clientX,e.clientY), k=clamp(scale*Math.exp(-e.deltaY*.004),1,3);
+    apply(k,p.x-(p.x-x)*k/scale,p.y-(p.y-y)*k/scale);
+  },{passive:false});
+  return {reset};
+}
 function openProduct(p){
   const avail = p.sizes.filter(s=>!outOf(p.id,s));
   if(HELD.has(p.id) && p.line==="obnova") p = {...p, held:true};
@@ -2081,6 +2346,7 @@ function openProduct(p){
   const single = avail.length<=1 && p.sizes.length<=1;
   let size = p.sizes.length===1 ? p.sizes[0] : single ? "" : null;
   const m = $("#modal");
+  const canZoom=p.id==="tahiry-we-are-still-here-longsleeve" && p.photos?.length;
   const action = p.sold ? `<button class="btn" disabled>Продано</button><a class="btn ghost" style="text-align:center;text-decoration:none" href="${CONFIG.tg}" target="_blank" rel="noopener">Спросить о похожей работе</a>`
     : p.held ? `<p class="p-note">Эту вещь сейчас оплачивают. Если оплата не пройдёт, бронь снимется и вещь снова можно будет купить.</p><button class="btn" disabled>Бронь</button>`
     : p.soon ? `<button class="btn" disabled>Скоро</button>`
@@ -2089,14 +2355,14 @@ function openProduct(p){
   m.innerHTML = `<div class="modal-box" data-product-id="${p.id}" role="dialog" aria-modal="true" aria-label="${p.name}">
     <button class="x" id="closeModal" aria-label="Закрыть">×</button>
     ${p.photos?.length?`<div class="modal-gal"><div class="modal-pic${p.line==="art"?" contain":""}">${p.line==="obnova"?'<span class="badge">1/1</span>':""}
-        <div class="gal-track" tabindex="0" aria-label="Фото товара, листайте">${p.photos.map((k,i)=>`<div class="gal-slide">${/\.mp4$/.test(IMG[k]||"")?`<video src="${IMG[k]}" poster="${IMG[k+"_s"]||""}" muted loop playsinline preload="metadata" aria-label="${p.name}, видео"></video>`:`<img src="${IMG[k]||IMG[k+"_s"]}" alt="${p.name}, фото ${i+1} из ${p.photos.length}" decoding="async">`}</div>`).join("")}</div>
+        <div class="gal-track${canZoom?" can-zoom":""}" tabindex="0" aria-label="Фото товара, листайте${canZoom?"; для увеличения разведите два пальца":""}">${p.photos.map((k,i)=>`<div class="gal-slide">${/\.mp4$/.test(IMG[k]||"")?`<video src="${IMG[k]}" poster="${IMG[k+"_s"]||""}" muted loop playsinline preload="metadata" aria-label="${p.name}, видео"></video>`:productGalleryImage(k,p,i)}</div>`).join("")}</div>
         ${p.photos.length>1?`<button class="gal-nav prev" aria-label="Предыдущее фото">‹</button><button class="gal-nav next" aria-label="Следующее фото">›</button><span class="gal-count">1 / ${p.photos.length}</span>`:""}</div>
       ${p.photos.length>1?`<div class="gal-thumbs">${p.photos.map((k,i)=>`<button data-gi="${i}" class="${i?"":"on"}${/\.mp4$/.test(IMG[k]||"")?" vid":""}" aria-label="${/\.mp4$/.test(IMG[k]||"")?"Видео":"Фото "+(i+1)}"><img src="${IMG[k+"_s"]||IMG[k]}" alt=""></button>`).join("")}</div>`:""}</div>`
     : `<div class="modal-pic">${p.line==="obnova"?'<span class="badge">1/1</span>':""}${pic(p)}</div>`}
     <div class="modal-info">
-      <span class="label">${p.line==="art"?"Искусство"+(p.year?` · ${p.year}`:""):p.line==="obnova"?"Обнова 1/1":(MERCH_TABS.find(t=>t.id===p.line)||{label:""}).label}</span>
+      <span class="label">${p.line==="art"?"Искусство"+(p.year?` · ${p.year}`:""):p.line==="obnova"?"Обнова 1/1":p.line==="longsleeve"?"Лонгслив":(MERCH_TABS.find(t=>t.id===p.line)||{label:""}).label}</span>
       <h3>${nbsp(p.name)}</h3>
-      <div class="price">${p.oldPrice?`<s style="color:var(--smoke);font-size:15px;margin-right:8px">${rub(p.oldPrice)}</s>`:""}${p.sold?"Продано":p.held?"Бронь":p.price?rub(p.price):"Цена по запросу"}</div>
+      ${p.soon && p.price===null?"":`<div class="price">${p.oldPrice?`<s style="color:var(--smoke);font-size:15px;margin-right:8px">${rub(p.oldPrice)}</s>`:""}${p.sold?"Продано":p.held?"Бронь":p.price?rub(p.price):"Цена по запросу"}</div>`}
       ${String(p.desc||"").split("\n\n").filter(Boolean).map(t=>`<p>${t}</p>`).join("")}
       ${p.bullets?`<ul class="specs">${p.bullets.map(b=>`<li>${b}</li>`).join("")}</ul>`:""}
       ${p.after?`<p>${p.after}</p>`:""}
@@ -2108,13 +2374,14 @@ function openProduct(p){
       ${action}
     </div></div>`;
   showDialog(m);
+  const zoomGallery=canZoom?bindGalleryZoom(m.querySelector(".gal-track")):null;
   if(p.photos && p.photos.length>1){
     const G=p.photos, track=m.querySelector(".gal-track"), cnt=m.querySelector(".gal-count"); let gi=0;
     const thumbs=m.querySelector(".gal-thumbs");
     const vids=[...m.querySelectorAll(".gal-slide")].map(sl=>sl.querySelector("video"));
     const paint=()=>{ cnt.textContent=`${gi+1} / ${G.length}`; vids.forEach((v,k)=>{ if(!v) return; if(k===gi){ v.play().catch(()=>{}); } else v.pause(); }); m.querySelectorAll("[data-gi]").forEach((b,k)=>{ b.classList.toggle("on",k===gi); if(k===gi&&thumbs) thumbs.scrollTo({left:b.offsetLeft-thumbs.clientWidth/2+b.offsetWidth/2,behavior:"smooth"}); }); };
-    const goTo=i=>{ gi=(i+G.length)%G.length; track.scrollTo({left:gi*track.clientWidth,behavior:"smooth"}); paint(); };
-    track.addEventListener("scroll",()=>{ const i=Math.round(track.scrollLeft/track.clientWidth); if(i!==gi){ gi=i; paint(); } },{passive:true});
+    const goTo=i=>{ zoomGallery?.reset(); gi=(i+G.length)%G.length; track.scrollTo({left:gi*track.clientWidth,behavior:"smooth"}); paint(); };
+    track.addEventListener("scroll",()=>{ const i=Math.round(track.scrollLeft/track.clientWidth); if(i!==gi){ zoomGallery?.reset(); gi=i; paint(); } },{passive:true});
     m.querySelector(".gal-nav.prev").onclick=()=>goTo(gi-1);
     m.querySelector(".gal-nav.next").onclick=()=>goTo(gi+1);
     m.querySelectorAll("[data-gi]").forEach(b=>b.onclick=()=>goTo(+b.dataset.gi));
@@ -2122,7 +2389,7 @@ function openProduct(p){
   } else { window.__gal=null; }
   m.querySelectorAll("[data-size]").forEach(b=>b.onclick=()=>{
     size=b.dataset.size; m.querySelectorAll("[data-size]").forEach(x=>x.setAttribute("aria-pressed", x===b));
-    const a=$("#addBtn"); a.disabled=false; a.textContent="В корзину";
+    const a=m.querySelector("#addBtn"); if(a){ a.disabled=false; a.textContent="В корзину"; }
   });
   const add=$("#addBtn");
   if(add) add.onclick=()=>{
@@ -2474,103 +2741,83 @@ void main(){
   gl_FragColor = vec4(mix(bg, col, fx*fy), 1.);
 }`;
 
-/* ---------- Настоящий огонь: видео пламени на чёрном фоне поверх фото бака ----------
-   Кадры видео рисуются на WebGL-холст: чёрный фон превращается в прозрачность, поэтому
-   никакого прямоугольника нет ни в одном браузере. Фото обрезано по горловине.
-   Если видео или WebGL недоступны — огонь на WebGL по фото, затем 2D-вариант. */
-const VF_VS = `attribute vec2 p; varying vec2 v; void main(){ v=p*.5+.5; gl_Position=vec4(p,0.,1.); }`;
-const VF_FS = `precision mediump float; varying vec2 v; uniform sampler2D tex; uniform float heat, crop;
-void main(){ vec2 uv=vec2(v.x, crop + v.y*(1.-crop)); vec3 c=texture2D(tex,uv).rgb;
-  c=max(c-.08,0.)/.92;                      // чёрный фон видео уходит в ноль
-  c=min(c*(1.+heat*.55), 1.);
-  float a=clamp(max(c.r,max(c.g,c.b))*1.7, 0., 1.);
-  gl_FragColor=vec4(c,a); }`;
-function videoFire(canvas, photoSrc, videoSrc, onFail){
+/* Keep the real flame clip still in its frame. Native video, and the same
+   unwarped footage as an image loop if autoplay is denied (e.g. low power). */
+function videoFire(canvas, photoSrc, videoSrc){
   const wrap=canvas.parentElement;
   const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const srcs=Array.isArray(videoSrc)?videoSrc:[videoSrc];
-  const box=document.createElement("div"); box.className="vfire";
-  box.innerHTML=`<img class="vf-can" src="${photoSrc}" alt=""><div class="vf-glow"></div><canvas class="vf-gl"></canvas>
-    <video class="vf-video" muted loop playsinline autoplay preload="auto">${srcs.map(u=>`<source src="${u}"${/\.webm$/.test(u)?' type="video/webm"':/\.mp4$/.test(u)?' type="video/mp4"':""}>`).join("")}</video>`;
-  const img=box.querySelector(".vf-can"), glow=box.querySelector(".vf-glow"), glc=box.querySelector(".vf-gl"), video=box.querySelector(".vf-video");
-  const gl=glc.getContext("webgl",{alpha:true,premultipliedAlpha:false,antialias:false});
-  if(!gl) return null;
-  wrap.insertBefore(box, canvas);
-  video.muted=true;
-  const mk=(t,c)=>{ const sh=gl.createShader(t); gl.shaderSource(sh,c); gl.compileShader(sh); return sh; };
-  const prog=gl.createProgram(); gl.attachShader(prog,mk(gl.VERTEX_SHADER,VF_VS)); gl.attachShader(prog,mk(gl.FRAGMENT_SHADER,VF_FS)); gl.linkProgram(prog); gl.useProgram(prog);
-  const buf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,buf); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
-  const loc=gl.getAttribLocation(prog,"p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
-  const U={heat:gl.getUniformLocation(prog,"heat"),crop:gl.getUniformLocation(prog,"crop"),tex:gl.getUniformLocation(prog,"tex")};
-  const tex=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,tex);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true); gl.uniform1i(U.tex,0);
-  const CROP=.035;                               // нижняя кромка ролика с угольками не нужна
-  gl.uniform1f(U.crop,CROP); gl.clearColor(0,0,0,0);
-  const ctx=canvas.getContext("2d");
-  const VW=.54, VH=VW*(1118/720)*(1-CROP), TOP=VH-CAN.rim+.02;
-  let W,H,dpr,R,RES,alive=true,raf,last=performance.now(),heat=0,heatS=0,sparks=[],failed=false,played=false,checkAt=0,checked=false;
+  const box=document.createElement("div"); box.className="vfire"; box.setAttribute("aria-hidden","true");
+  box.innerHTML=`<img class="vf-can" src="${photoSrc}" alt=""><div class="vf-glow"></div>
+    <div class="vf-flame"><img class="vf-loop" src="drop-we-are-still-here/drop-fire-poster.jpg" alt="">
+    <video class="vf-video" muted loop playsinline preload="none" disablepictureinpicture tabindex="-1">${(Array.isArray(videoSrc)?videoSrc:[videoSrc]).map(src=>`<source src="${src}" type="${src.endsWith(".mp4")?"video/mp4":"video/webm"}">`).join("")}</video></div>`;
+  const img=box.querySelector(".vf-can"), glow=box.querySelector(".vf-glow"), flame=box.querySelector(".vf-flame");
+  const video=box.querySelector("video"), loop=box.querySelector(".vf-loop"), ctx=canvas.getContext("2d");
+  wrap.insertBefore(box,canvas);
+  video.muted=true; video.defaultMuted=true; video.playsInline=true;
+  const crop=.035, vfAspect=670/432, vfWidth=.54;
+  const topFactor=vfWidth*vfAspect*(1-crop)-CAN.rim;
+  let W,H,head,RES,R,raf=0,timer=0,last=0,heat=0,heatS=0,alive=true,near=false,attempt=0,sparks=[];
+  const fallback=()=>{
+    if(!alive || reduce || !near || flame.classList.contains("is-playing")) return;
+    if(!loop.getAttribute("src").endsWith(".gif")) loop.src="drop-we-are-still-here/drop-fire-loop.gif";
+  };
+  function play(){
+    if(reduce || !alive || !near || !video.paused) return;
+    const token=++attempt; clearTimeout(timer); timer=setTimeout(()=>{if(token===attempt) fallback();},2500);
+    video.play()?.catch(()=>{if(token===attempt) fallback();});
+  }
+  video.addEventListener("playing",()=>{ if(!alive || !near) return; clearTimeout(timer); flame.classList.add("is-playing"); });
+  video.addEventListener("error",()=>{ flame.classList.remove("is-playing"); fallback(); });
+  video.querySelector("source:last-child")?.addEventListener("error",()=>{ flame.classList.remove("is-playing"); fallback(); });
   function layout(){
-    W=wrap.clientWidth; H=wrap.clientHeight; dpr=Math.min(2,window.devicePixelRatio||1);
-    const reserve = RES = heroReserve(wrap, W, H);
-    const S=Math.min((H-reserve-12)/(.93+TOP), W*2.4);
-    R={x:(W>=1000?W*.56:W/2)-S/2, y:TOP*S+6, s:S};
-    img.style.cssText=`left:${R.x}px;top:${R.y}px;width:${S}px;height:${S}px`;
-    const vw=VW*S, vh=VH*S, top=R.y+CAN.rim*S-vh+S*.003;
-    glc.style.cssText=`left:${R.x+S/2-vw/2}px;top:${top}px;width:${vw}px;height:${vh}px`;
-    glc.width=Math.round(vw*dpr); glc.height=Math.round(vh*dpr); gl.viewport(0,0,glc.width,glc.height);
-    const gr=S*.42;
-    glow.style.cssText=`left:${R.x+S/2-gr}px;top:${R.y+CAN.rim*S-gr*1.1}px;width:${gr*2}px;height:${gr*2}px`;
-    canvas.width=W*dpr; canvas.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+    W=wrap.clientWidth;H=wrap.clientHeight;RES=heroReserve(wrap,W,H);
+    head=Math.round(Math.max(28,Math.min(54,H*.065)));
+    const dpr=Math.min(2,window.devicePixelRatio||1);
+    const size=Math.max(1,Math.min((H-RES-head-10)/(.93+topFactor),W*2.15));
+    const x=(W>=1000?W*.56:W/2)-size/2,y=head+topFactor*size;
+    const rim=y+CAN.rim*size, width=vfWidth*size, full=width*vfAspect, gr=size*.40;
+    R={x,y,size,rim};
+    img.style.cssText=`left:${x}px;top:${y}px;width:${size}px;height:${size}px`;
+    flame.style.cssText=`left:${x+size/2-width/2}px;top:${head}px;width:${width}px;height:${full*(1-crop)}px`;
+    video.style.height=loop.style.height=`${full}px`;
+    glow.style.cssText=`left:${x+size/2-gr}px;top:${rim-gr}px;width:${2*gr}px;height:${2*gr}px;opacity:.34`;
+    canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx?.setTransform(dpr,0,0,dpr,0,0);
   }
-  function spawnSpark(pw){ const rimD=R.y+R.s*CAN.rim;
-    sparks.push({x:R.x+R.s*(.40+Math.random()*.20), y:rimD-R.s*(.05+Math.random()*.3), vx:(Math.random()-.5)*.6*pw, vy:-(.7+Math.random()*2.2)*pw, l:0, m:60+Math.random()*90, z:Math.random()<.2?2.4:1.5, o:Math.random()*6}); }
+  function spark(power){
+    sparks.push({x:R.x+R.size*(.42+.16*Math.random()),y:R.rim-R.size*(.02+.14*Math.random()),
+      vx:(Math.random()-.5)*35*power,vy:-(40+Math.random()*65)*power,age:0,life:1+Math.random()*1.25,sz:Math.random()<.2?2:1,phase:Math.random()*6});
+  }
   function frame(now){
-    if(!alive) return;
-    const dt=Math.min(.05,((now||performance.now())-last)/1000); last=now||performance.now();
-    heat=Math.max(0,heat-dt*.07); heatS+=(heat-heatS)*Math.min(1,dt*2.2);
-    if(video.readyState>=2){
-      gl.bindTexture(gl.TEXTURE_2D,tex);
-      try{ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,video); }catch(e){}
-      gl.uniform1f(U.heat,heatS); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
-      // через полторы секунды после старта смотрим, есть ли пламя у основания: если холст пустой, кадры не доходят
-      if(played && !checked && performance.now()>checkAt && glc.width>4){
-        checked=true;
-        const w=glc.width, h=glc.height, sw=Math.max(1,Math.round(w*.4)), sh=Math.max(1,Math.round(h*.12)), px=new Uint8Array(sw*sh*4);
-        try{ gl.readPixels(Math.round((w-sw)/2), Math.round(h*.06), sw, sh, gl.RGBA, gl.UNSIGNED_BYTE, px); }catch(e){}
-        let sum=0; for(let i=3;i<px.length;i+=4) sum+=px[i];
-        if(sum < sw*sh*4){ setTimeout(fail,0); return; }
-      }
+    raf=0;if(!alive || !near || reduce) return;
+    const dt=last?Math.min(.035,(now-last)/1000):0;last=now;
+    heat=Math.max(0,heat-dt*.17);heatS+=(heat-heatS)*Math.min(1,dt*4);
+    glow.style.opacity=(.32+heatS*.45).toFixed(2);
+    // A tap adds light and flying sparks, never changes the scale or speed of the footage.
+    flame.style.filter=heatS>.01?`brightness(${(1+.22*heatS).toFixed(3)})`:"";
+    ctx?.clearRect(0,0,W,H);
+    if(Math.random()<dt*(5+heatS*18)) spark(1+heatS);
+    for(let i=sparks.length-1;i>=0;i--){
+      const p=sparks[i];p.age+=dt;p.x+=(p.vx+Math.sin(p.age*4+p.phase)*10)*dt;p.y+=p.vy*dt;
+      if(p.age>=p.life || p.y<=head+3){sparks.splice(i,1);continue;}
+      const a=(1-p.age/p.life)*Math.min(1,(p.y-head-3)/28);
+      if(ctx){ctx.fillStyle=`rgba(255,169,74,${a})`;ctx.fillRect(p.x,p.y,p.sz,p.sz);}
     }
-    try{ video.playbackRate=1+heatS*.35; }catch(e){}
-    glow.style.opacity=(.35+heatS*.55).toFixed(2);
-    ctx.clearRect(0,0,W,H);
-    if(Math.random()<(.3+heatS*1.6)*dt*30) spawnSpark(1+heatS*.8);
-    for(let i=sparks.length-1;i>=0;i--){const p=sparks[i];p.l+=dt*60;p.x+=(p.vx+Math.sin(p.l*.15+p.o)*.4)*dt*60;p.y+=p.vy*dt*60;p.vy*=Math.pow(.992,dt*60);
-      if(p.l>p.m){sparks.splice(i,1);continue;}
-      const a=1-p.l/p.m;ctx.fillStyle=`rgba(255,${160+Math.random()*80|0},80,${a})`;ctx.fillRect(p.x,p.y,p.z,p.z);}
-    if(!reduce) raf=requestAnimationFrame(frame);
+    raf=requestAnimationFrame(frame);
   }
-  const fail=()=>{ if(failed) return; failed=true; alive=false; cancelAnimationFrame(raf); removeEventListener("resize",onResize); box.remove(); onFail&&onFail(); };
-  video.addEventListener("canplay",()=>{ video.play().catch(()=>{}); },{once:true});
-  video.addEventListener("error",fail); const lastSrc=video.querySelector("source:last-child"); if(lastSrc) lastSrc.addEventListener("error",fail);
-  video.load();
-  const onResize=()=>{ if(wrap.clientWidth!==W||wrap.clientHeight!==H||heroReserve(wrap,wrap.clientWidth,wrap.clientHeight)!==RES) layout(); };
-  addEventListener("resize",onResize); layout(); frame();
-  /* Страховка. Огонь не должен зависеть от того, запустилось ли видео:
-     — автозапуск запрещён (на айфоне так бывает в режиме энергосбережения) — сразу огонь без видео;
-     — видео за 10 секунд так и не пошло — тоже;
-     — видео идёт, но кадры не попадают на холст — проверка в frame(). */
-  video.addEventListener("playing",()=>{ played=true; checkAt=performance.now()+1500; if(reduce) frame(); },{once:true});
-  video.addEventListener("loadeddata",()=>{ if(reduce) frame(); },{once:true});
-  const p0=video.play(); if(p0 && p0.catch) p0.catch(e=>{ if(alive && e && e.name==="NotAllowedError") fail(); });
-  const watchdog=()=>{ if(!alive || played) return; if(document.hidden){ setTimeout(watchdog,3000); return; } fail(); };
-  setTimeout(watchdog,10000);
+  const onResize=()=>{if(wrap.clientWidth!==W||wrap.clientHeight!==H||heroReserve(wrap,wrap.clientWidth,wrap.clientHeight)!==RES)layout();};
+  function show(visible){
+    if(visible===near)return;
+    near=visible;
+    if(near){play();last=0;if(!raf&&!reduce)raf=requestAnimationFrame(frame);}
+    else{attempt++;clearTimeout(timer);video.pause();cancelAnimationFrame(raf);raf=0;}
+  }
+  layout();addEventListener("resize",onResize);
+  const io=window.IntersectionObserver?new IntersectionObserver(entries=>show(Boolean(entries[0]?.isIntersecting)),{rootMargin:"240px 0px"}):null;
+  if(io)io.observe(wrap);else show(true);
   return {
-    burst(){ heat=Math.min(1,heat+.16); for(let i=0;i<25+heat*50;i++) spawnSpark(1.6+heat); if(video.paused) video.play().catch(()=>{}); if(reduce) frame(); },
+    burst(){ if(!reduce){heat=Math.min(1,heat+.24);for(let n=0;n<20;n++)spark(1.3+heat);play();} },
     heat:()=>heatS,
-    stop(){ alive=false; cancelAnimationFrame(raf); removeEventListener("resize",onResize); try{ video.pause(); video.removeAttribute("src"); video.load(); }catch(e){} box.remove(); }
+    stop(){alive=false;attempt++;clearTimeout(timer);cancelAnimationFrame(raf);io?.disconnect();removeEventListener("resize",onResize);video.pause();box.remove();}
   };
 }
 function glFire(canvas, src){
@@ -2790,9 +3037,7 @@ function startFire(canvas){
   const noop={stop(){},burst(){},heat:()=>0};
   let f=noop, led=noop, snd=null, soundOn=true;
   const glOrPhoto=()=>{ try{ return glFire(canvas, IMG.can) || photoFire(canvas, IMG.can); }catch(e){ console.error(e); try{ return photoFire(canvas, IMG.can); }catch(e2){ console.error(e2); return noop; } } };
-  // у холста видео-огня уже есть 2D-контекст, а огню на WebGL нужен чистый холст
-  const fresh=()=>{ const c=canvas.cloneNode(false); canvas.replaceWith(c); canvas=c; canvas.addEventListener("click",onTap); return glOrPhoto(); };
-  if(CONFIG.fireVideo){ try{ f=videoFire(canvas, IMG.canBg||IMG.can, CONFIG.fireVideo, ()=>{ f=fresh(); }) || glOrPhoto(); }catch(e){ console.error(e); f=glOrPhoto(); } }
+  if(CONFIG.fireVideo){ try{ f=videoFire(canvas, IMG.canBg||IMG.can, CONFIG.fireVideo) || glOrPhoto(); }catch(e){ console.error(e); f=glOrPhoto(); } }
   else f=glOrPhoto();
   try{ led=startLed($("#led"), LED_TEXT); }catch(e){ console.error(e); }
   const heroText=$(".hero-text");
@@ -3254,7 +3499,7 @@ $("#closeMenu").onclick=()=>$("#menu").hidden=true;
 document.addEventListener("keydown",e=>{ if(!$("#modal").hidden && window.__gal && (e.key==="ArrowLeft"||e.key==="ArrowRight")){ window.__gal(window.__galI()+(e.key==="ArrowRight"?1:-1)); return; }
   if(e.key==="Escape"){if(!$("#modal").hidden) $("#closeModal")?.click();closeCart();$("#menu").hidden=true;}});
 const cur=$("#cursor");
-if(matchMedia("(hover:hover)").matches){
+if(matchMedia("(min-width:761px) and (hover:hover) and (pointer:fine)").matches){
   addEventListener("mousemove",e=>{cur.style.opacity=1;cur.style.left=e.clientX+"px";cur.style.top=e.clientY+"px";cur.classList.toggle("big",!!e.target.closest("a,button,canvas,input,textarea,label"));});
 }
 /* Кнопка «подняться наверх» (рукописная) на всех страницах. В «Мире Таири» появляется, как только начинаешь листать уровни */
