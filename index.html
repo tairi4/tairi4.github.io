@@ -293,6 +293,13 @@ img.lt{display:block;width:auto;max-width:100%;height:auto}
 .line .th{width:64px;height:80px;background:var(--asphalt-2);position:relative}
 .line .th svg{position:absolute;inset:6%;width:88%;height:88%}
 .line .n{font-size:14px;font-weight:600}
+.drawer .cart-product-line{position:relative}
+.cart-product-link{color:inherit;text-decoration:none}
+.cart-product-link::after{content:"";position:absolute;inset:0;border-radius:2px}
+.cart-product-link:hover{text-decoration:underline;text-underline-offset:3px}
+.cart-product-link:focus-visible{outline:none}
+.cart-product-link:focus-visible::after{outline:2px solid var(--flame);outline-offset:3px}
+.cart-product-line .qty button,.cart-product-line .rm{position:relative;z-index:1}
 .line .s{font-size:12px;color:var(--smoke)}
 .qty{display:flex;align-items:center;gap:8px;margin-top:6px}
 .qty button{width:28px;height:28px;background:none;border:1px solid var(--line)}
@@ -1493,7 +1500,7 @@ const DROP_FULL_PHOTOS=Object.freeze({
 const PRODUCTS = [
   {id:"tahiry-we-are-still-here-longsleeve",line:"longsleeve",photos:["drop_long_back","drop_long_front","drop_long_sleeve"],name:"мы всё ещё здесь",price:3900,sizes:["S","M","L","XL","2XL"],
    desc:"лонгслив по мотивам ставшего знаменитым выселенного дома, граффити TAHIRY на нём и пейзажа вокруг.\n\nна груди окно с персонажем в капюшоне, машущим рукой. если приглядеться, его можно заметить и сзади.",
-   bullets:["свободный крой без резинок","100% хлопок, 205 г","качественные принты, напечатанные методом шелкографии","фирменная бирка TAHIRY","стикеры в подарок"],note:"Наличие уточняется."},
+   bullets:["свободный крой без резинок","100% хлопок, 205 г","качественные принты, напечатанные методом шелкографии","фирменная бирка TAHIRY","стикеры в подарок"]},
   /* Обнова 1/1: photos — фото по порядку, первое идёт на карточку.
      Новая партия (24 вещи) — сверху, в том порядке, в каком присланы; ниже — вещи прошлых частей */
   {id:"o9", line:"obnova", photos:["ob_steinbach_1","ob_steinbach_2","ob_steinbach_3"], name:"кастомизированный свитшот «steinbachgruppe»", price:4500, sizes:["L"],
@@ -1900,10 +1907,26 @@ function shopState(p){
   if(p.line==="obnova") return HELD.has(p.id) ? {...p, held:true} : SOLD.has(p.id) ? {...p, sold:true} : p;
   return SOLD.has(p.id) ? null : p;
 }
+function htmlText(value){
+  return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+function editedDescription(text){
+  let html="",paragraph=[],bullets=[];
+  const flushParagraph=()=>{if(paragraph.length){html+=`<p>${paragraph.map(htmlText).join("<br>")}</p>`;paragraph=[];}};
+  const flushBullets=()=>{if(bullets.length){html+=`<ul class="specs">${bullets.map(line=>`<li>${htmlText(line)}</li>`).join("")}</ul>`;bullets=[];}};
+  for(const raw of text.split(/\r?\n/)){
+    const line=raw.trim(), bullet=/^[•*-]\s+(.+)$/.exec(line);
+    if(!line){flushParagraph();flushBullets();}
+    else if(bullet){flushParagraph();bullets.push(bullet[1]);}
+    else{flushBullets();paragraph.push(line);}
+  }
+  flushParagraph();flushBullets();
+  return html;
+}
 function card(p, page=p.line==="art"?"art":"obnova"){
   const squarePic = p.line!=="obnova" && p.line!=="longsleeve" && (p.photo || p.fill || MERCH_LINES.has(p.line));
   const badge = p.sold ? `<span class="badge dim">продано</span>` : p.held ? `<span class="badge">бронь</span>` : p.line==="obnova" ? `<span class="badge">1/1</span>` : p.soon ? `<span class="badge dim">скоро</span>` : p.oldPrice ? `<span class="badge">−${Math.round((1-p.price/p.oldPrice)*100)}%</span>` : p.fresh ? `<span class="badge dim">новое</span>` : p.limited ? `<span class="badge dim">лимит</span>` : "";
-  const meta = p.line==="obnova" ? `Один экземпляр, ${/^один размер$/i.test(p.sizes[0]||"")?"один размер":"размер "+p.sizes[0]}` : p.line==="art" ? p.sizes[0]+(p.year?` · ${p.year}`:"") : p.desc;
+  const meta = p.line==="obnova" ? `Один экземпляр, ${/^один размер$/i.test(p.sizes[0]||"")?"один размер":"размер "+p.sizes[0]}` : p.line==="art" ? p.sizes[0]+(p.year?` · ${p.year}`:"") : typeof p.descriptionOverride==="string"?htmlText(p.descriptionOverride.replace(/\s+/g," ").trim()):p.desc;
   return `<a class="item${p.sold||p.held?" sold":""}" href="#${page}/item/${encodeURIComponent(p.id)}" data-open="${p.id}">
     <div class="pic${squarePic?" sq":""}">${badge}${pic(p)}</div>
     <div class="row"><span class="name">${nbsp(p.name)}</span>${p.soon && p.price===null?"":`<span class="price">${p.oldPrice?`<s>${rub(p.oldPrice)}</s> `:""}${p.sold?"продано":p.held?"бронь":p.price?rub(p.price):"по запросу"}</span>`}</div>
@@ -2235,7 +2258,7 @@ function closeProduct(toCart=false){
   const {page,item}=readRoute();
   hideModal();
   if(item && history.state?.productParent===page){
-    cartOnReturn=toCart?page:null;
+    cartOnReturn=history.state.cartOrigin || (toCart?page:null);
     productReturn={id:item,scroll:history.state.productScroll||0};
     history.back();
   }else{
@@ -2382,8 +2405,9 @@ function openProduct(p){
     <div class="modal-info">
       ${isReleaseLongsleeve?"":heading}
       ${p.soon && p.price===null?"":`<div class="price">${p.oldPrice?`<s style="color:var(--smoke);font-size:15px;margin-right:8px">${rub(p.oldPrice)}</s>`:""}${p.sold?"Продано":p.held?"Бронь":p.price?rub(p.price):"Цена по запросу"}</div>`}
-      ${String(p.desc||"").split("\n\n").filter(Boolean).map(t=>`<p>${t}</p>`).join("")}
-      ${p.bullets?`<ul class="specs">${p.bullets.map(b=>`<li>${b}</li>`).join("")}</ul>`:""}
+      ${typeof p.descriptionOverride==="string"?editedDescription(p.descriptionOverride):
+        String(p.desc||"").split("\n\n").filter(Boolean).map(t=>`<p>${t}</p>`).join("")+
+        (p.bullets?`<ul class="specs">${p.bullets.map(b=>`<li>${b}</li>`).join("")}</ul>`:"")}
       ${p.after?`<p>${p.after}</p>`:""}
       ${p.note?`<p class="p-note">${p.note}</p>`:""}
       ${p.line==="obnova"&&!p.sold&&!p.held?`<p class="p-note">Один экземпляр</p>`:""}
@@ -2523,13 +2547,30 @@ function openCart(step="cart"){
   refreshShop();   // если вещь из корзины уже купили, она исчезнет до оформления
 }
 function closeCart(){ $("#drawer").hidden=true; $("#scrim").hidden=true; }
+function cartProductHref(p){
+  const page=p.line==="art"?"art":p.line==="obnova"?"obnova"
+    :p.line==="longsleeve"&&currentPage==="home"?"home"
+    :MERCH_LINES.has(p.line)?merchPage(p.line):"merch";
+  return `#${page}/item/${encodeURIComponent(p.id)}`;
+}
+function openCartProduct(e, link){
+  if(e.defaultPrevented || !plainClick(e)) return;
+  const {page,item}=readRoute(link.hash);
+  if(!item) return;
+  e.preventDefault();
+  const origin=currentPage, scroll=window.scrollY, fromProduct=Boolean(readRoute().item);
+  closeCart();
+  if(page!==currentPage) go(page,false);
+  writeRoute(link.hash.slice(1),{productParent:page,productScroll:scroll,cartOrigin:fromProduct?null:origin});
+  syncProduct(item);
+}
 function drawCart(){
   const d=$("#drawer");
   if(!cart.length) promo=null;
   d.innerHTML = `<header><h3>Корзина</h3><button class="btn ghost" id="closeCart" style="padding:8px 12px">Закрыть</button></header>
     <div class="body">${myList().length?`<a href="#my" data-go="my" class="my-link">Мои заказы →</a>`:""}${cart.length?cart.map((l,i)=>{const p=PRODUCTS.find(x=>x.id===l.id);return `
-      <div class="line"><div class="th">${pic(p)}</div>
-        <div><div class="n">${nbsp(p.name)}</div><div class="s">${l.size?`${p.line==="art"?"Формат":p.line==="kit"?"Размер лонгслива":"Размер"}: ${l.size}`:["hoodie","collab"].includes(p.line)?"Размер — в комментарии к заказу":""}${p.line==="obnova"?", 1/1":""}</div>
+      <div class="line cart-product-line"><div class="th" aria-hidden="true">${pic(p)}</div>
+        <div><a class="n cart-product-link" href="${cartProductHref(p)}">${htmlText(nbsp(p.name))}</a><div class="s">${l.size?`${p.line==="art"?"Формат":p.line==="kit"?"Размер лонгслива":"Размер"}: ${l.size}`:["hoodie","collab"].includes(p.line)?"Размер — в комментарии к заказу":""}${p.line==="obnova"?", 1/1":""}</div>
           ${p.line==="obnova"?"":`<div class="qty"><button data-dec="${i}" aria-label="Меньше">−</button><span>${l.qty}</span><button data-inc="${i}" aria-label="Больше">+</button></div>`}
           <button class="rm" data-rm="${i}">Убрать</button></div>
         <div class="p">${rub(p.price*l.qty)}</div></div>`}).join(""):`<div class="empty">Пока пусто.<br><br><button class="btn ghost" data-go="merch" id="toShop">Смотреть мерч</button></div>`}
@@ -2540,6 +2581,7 @@ function drawCart(){
     <div class="totals" id="cartTotals"></div>
     <button class="btn" id="toCheckout" style="margin-top:14px">Оформить заказ</button>`:""}`;
   $("#closeCart").onclick=closeCart;
+  d.querySelectorAll(".cart-product-link").forEach(a=>a.addEventListener("click",e=>openCartProduct(e,a)));
   const ts=$("#toShop"); if(ts) ts.addEventListener("click",closeCart);
   d.querySelectorAll("[data-inc]").forEach(b=>b.onclick=()=>{cart[b.dataset.inc].qty++;saveCart();drawCart();});
   d.querySelectorAll("[data-dec]").forEach(b=>b.onclick=()=>{const l=cart[b.dataset.dec];l.qty>1?l.qty--:cart.splice(b.dataset.dec,1);saveCart();drawCart();});
@@ -3162,6 +3204,10 @@ async function checkShop(){
         p.photos=Array.isArray(gallery) ? shopPhotoKeys(gallery) : defaultPhotos.get(p.id);
       }
     }
+    const releaseLong=PRODUCTS.find(p=>p.id==="tahiry-we-are-still-here-longsleeve");
+    const releaseDescription=d.descriptions?.[releaseLong.id];
+    if(typeof releaseDescription==="string") releaseLong.descriptionOverride=releaseDescription;
+    else delete releaseLong.descriptionOverride;
     // товары, добавленные со страницы заказов
     if(Array.isArray(d.items)){
       for(let i=PRODUCTS.length-1;i>=0;i--) if(PRODUCTS[i].custom) PRODUCTS.splice(i,1);
@@ -3188,7 +3234,7 @@ async function checkShop(){
     }
   }
   // витрину перерисовываем, только если что-то изменилось: первая загрузка, продажа, новый товар
-  const sig=JSON.stringify([[...SOLD].sort(),[...HELD].sort(),[...HIDDEN].sort(),OUT,d.items||[],d.galleries||{}]);
+  const sig=JSON.stringify([[...SOLD].sort(),[...HELD].sort(),[...HIDDEN].sort(),OUT,d.items||[],d.galleries||{},d.descriptions||{}]);
   const {item}=readRoute();
   if(item) syncProduct(item);
   if(sig===SHOP_SIG) return; SHOP_SIG=sig;
