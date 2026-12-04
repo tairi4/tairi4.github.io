@@ -1731,6 +1731,7 @@ function renderHome(){
         <span class="drop-button">Смотреть вещи</span>
       </div>
     </a>
+    <audio id="coverMusicTrack" preload="none" loop hidden aria-hidden="true"></audio>
   </section>
   <section class="drop-intro" aria-label="О выпуске">
     <p>одинокая панелька стоит посреди несуразных стекляшек. смотришь на неё и что-то напоминает родной двор. снег под фонарями, подъезд, в который возвращался каждый день</p>
@@ -3020,7 +3021,61 @@ function fireSound(getHeat, fileUrl){
   };
 }
 
+/* Трек только на обложке. Автозапуск, если его разрешает браузер. */
+function bindCoverMusic(){
+  const audio=$("#coverMusicTrack"), cover=app.querySelector(".drop-cover");
+  const overlays=["#modal","#drawer","#menu","#burn"].map(selector=>$(selector)).filter(Boolean);
+  audio.src=location.hostname==="tairi4.github.io"
+    ? "https://tahiry.world/sound/cover-forgive.m4a"
+    : "sound/cover-forgive.m4a";
+  const controls=new AbortController(), {signal}=controls;
+  let frame=0, pending=false, needsGesture=false, disposed=false;
+  function level(){
+    if(disposed || document.hidden || !cover.isConnected || readRoute().item || overlays.some(el=>!el.hidden)) return 0;
+    const rect=cover.getBoundingClientRect();
+    const span=Math.min(rect.height,window.innerHeight);
+    const part=span>0?Math.max(0,Math.min(1,(rect.bottom/span-.08)/.92)):0;
+    return .62*part*part*(3-2*part);
+  }
+  function update(fromGesture=false){
+    const volume=level();
+    if(volume===0){audio.pause();return;}
+    audio.volume=volume;
+    if(!audio.paused || pending || (needsGesture&&!fromGesture)) return;
+    pending=true;
+    audio.play().then(()=>{
+      needsGesture=false;
+      if(level()===0) audio.pause();
+    }).catch(error=>{
+      if(error.name==="NotAllowedError") needsGesture=true;
+    }).finally(()=>{pending=false;});
+  }
+  const queue=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;update();});};
+  const observer=new MutationObserver(()=>update());
+  overlays.forEach(el=>observer.observe(el,{attributes:true,attributeFilter:["hidden"]}));
+  function gesture(event){
+    if(!event.isTrusted||event.target.closest?.("a,button,input,select,textarea,[role=button]")) return;
+    if(event.type==="keydown"&&(event.repeat||!["Enter"," "].includes(event.key))) return;
+    update(true);
+  }
+  window.addEventListener("scroll",queue,{passive:true,signal});
+  window.addEventListener("resize",queue,{signal});
+  document.addEventListener("visibilitychange",()=>update(),{signal});
+  window.addEventListener("pagehide",()=>audio.pause(),{signal});
+  window.addEventListener("pageshow",queue,{signal});
+  window.addEventListener("hashchange",()=>update(),{signal});
+  for(const name of ["pointerup","touchend","click","keydown"]){
+    document.addEventListener(name,gesture,{passive:true,signal});
+  }
+  queue();
+  return ()=>{
+    disposed=true; controls.abort(); observer.disconnect();
+    cancelAnimationFrame(frame); audio.pause(); audio.removeAttribute("src"); audio.load();
+  };
+}
+
 function startFire(canvas){
+  const stopMusic=bindCoverMusic();
   const an=$("#annNow"); if(an) an.onclick=()=>go("obnova");
   const noop={stop(){},burst(){},heat:()=>0};
   let f=noop, led=noop, snd=null, soundOn=false, soundChosen=false;
@@ -3036,7 +3091,7 @@ function startFire(canvas){
   const ensureSound=()=>{ if(!snd && soundOn){ try{ snd=fireSound(()=>f.heat(), CONFIG.fireSound); }catch(e){ console.error(e); } } if(snd){ snd.resume(); snd.setMuted(!soundOn); } };
   btn.onclick=()=>{ soundChosen=true; soundOn=!soundOn; paint(); ensureSound(); };
   paint();
-  stopFire=()=>{ f.stop(); led.stop(); if(snd) snd.stop(); if(ro) ro.disconnect(); };
+  stopFire=()=>{ stopMusic(); f.stop(); led.stop(); if(snd) snd.stop(); if(ro) ro.disconnect(); };
   const not=$("#not"); let on=true;
   function onTap(){ f.burst(); if(!soundChosen){soundChosen=true; soundOn=true; paint();} ensureSound(); on=!on; not.classList.toggle("off",!on); }
   canvas.addEventListener("click",onTap);
