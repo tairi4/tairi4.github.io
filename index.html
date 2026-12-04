@@ -77,12 +77,8 @@ h1,h2,h3{text-wrap:balance;margin:0}
 .vf-can{position:absolute;max-width:none;clip-path:inset(55.7% 0 0 0);
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent),linear-gradient(0deg,transparent,#000 12%);-webkit-mask-composite:source-in;
   mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent),linear-gradient(0deg,transparent,#000 12%);mask-composite:intersect}
-.vf-flame{position:absolute;overflow:hidden;pointer-events:none;mix-blend-mode:screen;isolation:isolate;
-  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 15%);mask-image:linear-gradient(to bottom,transparent,#000 15%)}
-.vf-flame .vf-video,.vf-flame .vf-loop{position:absolute;inset:0 auto auto 0;width:100%;height:100%;max-width:none;object-fit:fill;pointer-events:none;filter:contrast(1.13)}
-.vf-flame .vf-video{opacity:0}
-.vf-flame.is-playing .vf-video{opacity:1}
-.vf-flame.is-playing .vf-loop{visibility:hidden}
+.vf-flame{position:absolute;overflow:hidden;pointer-events:none}
+.vf-flame img{position:absolute;inset:0 auto auto 0;width:100%;height:100%;max-width:none;object-fit:fill;pointer-events:none}
 .vf-glow{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,120,30,.5),rgba(255,60,0,0) 70%);pointer-events:none;opacity:.4}
 .vfire + #fire{z-index:1;background:transparent}
 .hero-text{position:absolute;z-index:2;left:var(--gut);right:var(--gut);bottom:clamp(28px,6svh,64px);display:flex;justify-content:space-between;align-items:flex-end;gap:20px;pointer-events:none;flex-wrap:wrap}
@@ -633,7 +629,7 @@ footer.wrap > *{width:100%;max-width:1600px;margin-inline:auto}
 </style>
 <noscript><style>.loader{display:none}</style></noscript>
 <style>
-.drop-cover{position:relative;flex:1;min-height:0;isolation:isolate;overflow:hidden}
+.drop-cover{display:block;position:relative;flex:1;min-height:0;isolation:isolate;overflow:hidden;text-decoration:none}
 .drop-cover picture,.drop-cover picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .drop-layout{position:absolute;inset:0;z-index:1}
 .drop-layout .drop-layer{position:absolute;height:auto;pointer-events:none}
@@ -641,7 +637,8 @@ footer.wrap > *{width:100%;max-width:1600px;margin-inline:auto}
 .drop-line1{left:44.79%;top:35.62%;width:25.8%}
 .drop-line2{left:45.63%;top:53.16%;width:40.42%}
 .drop-button{position:absolute;left:45.56%;top:78.12%;display:grid;place-items:center;min-height:44px;width:15.556%;height:7.57%;background:#ff722e;color:#151310;border:0;text-decoration:none;text-transform:uppercase;font:700 clamp(12px,1.05vw,16px)/1 var(--body)}
-.drop-button:hover{background:#ff914e}
+.drop-cover:hover .drop-button,.drop-cover:focus-visible .drop-button{background:#ff914e}
+.drop-cover:focus-visible{outline:2px solid #ff722e;outline-offset:-3px}
 .drop-intro{padding:clamp(30px,5vw,68px) var(--gut) clamp(24px,3vw,38px);background:var(--ink)}
 .drop-intro h2{font-family:var(--display);font-size:clamp(29px,4vw,48px);font-weight:700;letter-spacing:-.04em;line-height:1.04;margin:0 0 12px}
 .drop-intro p + p{margin-top:12px}
@@ -684,6 +681,9 @@ body:has(.drop-scroll){overflow-x:clip}
 .drop-scroll .drop-product-sub{justify-content:center;margin-top:clamp(5px,1.1svh,12px)}
 .drop-story{background:#efe8dc;padding:clamp(12px,2.8vw,26px) var(--gut) clamp(24px,5vw,64px)}
 .drop-story-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,2.4vw,36px);max-width:980px}
+.drop-print-action{display:flex;justify-content:center;margin-top:clamp(8px,1.3svh,14px)}
+.drop-print-button{display:inline-grid;place-items:center;min-height:36px;padding:0 12px;background:#ff722e;color:#151310;text-decoration:none;text-transform:uppercase;letter-spacing:.045em;font:400 clamp(11px,.9vw,13px)/1 var(--body)}
+.drop-print-button:hover,.drop-print-button:focus-visible{background:#ff914e}
 .drop-story-grid a{display:block;cursor:zoom-in}
 .drop-story-grid a:focus-visible{outline:2px solid #13100e;outline-offset:3px}
 .drop-story-grid img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;background:#fff}
@@ -1462,7 +1462,7 @@ const CONFIG = {
   announce: { on:true, button:"Перейти",
     title:"ОБНОВА часть 4 — уже в наличии!",
     text:"Рубрика, в которой Таири даёт одежде новую жизнь, кастомизируя ее своими авторскими дизайнами с помощью печати шелкографией и машинной вышивки. Каждая вещь в единственном экземпляре!" },
-  fireVideo: ["drop-we-are-still-here/drop-fire-loop.mp4","video/fire.webm"],   // видео пламени на чёрном фоне; null — огонь на WebGL
+  fireLoop: "drop-we-are-still-here/drop-fire-clear.webp", // настоящая съёмка с прозрачным фоном
   fireSound: "sound/fire.mp3"   // запись костра рядом с сайтом; null — синтез в браузере
 };
 
@@ -1723,14 +1723,14 @@ function renderHome(){
       <div class="checker" aria-hidden="true"></div>
       <div class="led" role="img" aria-label="Светодиодное табло: ${LED_TEXT.replace(/\*/g,"").replace(/\s+/g," ").trim()}"><canvas id="led"></canvas></div>
     </div>
-    <div class="drop-cover">
+    <a class="drop-cover" href="#home/item/tahiry-we-are-still-here-longsleeve" data-open="tahiry-we-are-still-here-longsleeve" aria-haspopup="dialog" aria-label="Открыть карточку лонгслива «мы всё ещё здесь»">
       <picture><source media="(max-width:720px)" srcset="drop-we-are-still-here/cover-mobile.jpg"><img src="drop-we-are-still-here/cover-desktop.jpg" alt="Двое в лонгсливах на фоне дома" fetchpriority="high"></picture>
       <div class="drop-layout">
         <img class="drop-layer drop-issue" src="drop-we-are-still-here/issue.png" alt="Новый выпуск TAHIRY">
         <h1 class="drop-title" aria-label="Мы всё ещё здесь"><img class="drop-layer drop-line1" src="drop-we-are-still-here/line1.png" alt=""><img class="drop-layer drop-line2" src="drop-we-are-still-here/line2.png" alt=""></h1>
-        <a class="drop-button" href="#tahiry-drop">Смотреть вещи</a>
+        <span class="drop-button">Смотреть вещи</span>
       </div>
-    </div>
+    </a>
   </section>
   <section class="drop-intro" aria-label="О выпуске">
     <p>одинокая панелька стоит посреди несуразных стекляшек. смотришь на неё и что-то напоминает родной двор. снег под фонарями, подъезд, в который возвращался каждый день</p>
@@ -1752,6 +1752,7 @@ function renderHome(){
       <a href="drop-we-are-still-here/house-full.png" target="_blank" rel="noopener" aria-label="Открыть фото дома в полном размере"><img src="drop-we-are-still-here/house.jpg" alt="Чёрно-белый кадр дома" width="960" height="960" loading="lazy"></a>
       <a href="drop-we-are-still-here/print-full.png" target="_blank" rel="noopener" aria-label="Открыть рисунок для печати в полном размере"><img src="drop-we-are-still-here/print.jpg" alt="Рисунок дома для шелкографии" width="841" height="1050" loading="lazy"></a>
     </div>
+    <div class="drop-print-action"><a class="drop-print-button" href="drop-we-are-still-here/print-full.png" target="_blank" rel="noopener">Рассмотреть принт в качестве</a></div>
   </section>
   </div>
   </div>
@@ -1760,7 +1761,7 @@ function renderHome(){
       <canvas id="fire" role="img" aria-label="Горящий оранжевый мусорный бак с граффити-мордой. Нажмите, чтобы раздуть огонь"></canvas>
       <div class="hero-text">
         <div class="greet"><img class="lt" src="img/lt_welcome.webp" alt="welcome"><span class="not" id="not"><img class="lt" src="img/lt_notwelcome.webp" alt="not welcome"></span></div>
-        <div class="hint-col"><div class="hint">нажми на огонь</div><button class="sound-btn" id="soundBtn" type="button" aria-pressed="true">звук: вкл</button></div>
+        <div class="hint-col"><div class="hint">нажми на огонь</div><button class="sound-btn" id="soundBtn" type="button" aria-pressed="false">звук: выкл</button></div>
       </div>
     </div>
   </section>
@@ -1779,7 +1780,6 @@ function renderHome(){
   ${footer()}`;
   startDropScroll($(".drop-sequence"));
   startFire($("#fire"));
-  $(".drop-button").addEventListener("click", e=>{e.preventDefault(); $("#tahiry-drop").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});});
 }
 let dropScrollEvents;
 function startDropScroll(section){
@@ -2741,34 +2741,22 @@ void main(){
   gl_FragColor = vec4(mix(bg, col, fx*fy), 1.);
 }`;
 
-/* Keep the real flame clip still in its frame. Native video, and the same
-   unwarped footage as an image loop if autoplay is denied (e.g. low power). */
-function videoFire(canvas, photoSrc, videoSrc){
+/* Real flame footage with pixel alpha, including the still used for reduced motion. */
+function loopFire(canvas, photoSrc, loopSrc){
   const wrap=canvas.parentElement;
   const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
   const box=document.createElement("div"); box.className="vfire"; box.setAttribute("aria-hidden","true");
+  const stillSrc="drop-we-are-still-here/drop-fire-clear-still.webp";
   box.innerHTML=`<img class="vf-can" src="${photoSrc}" alt=""><div class="vf-glow"></div>
-    <div class="vf-flame"><img class="vf-loop" src="drop-we-are-still-here/drop-fire-poster.jpg" alt="">
-    <video class="vf-video" muted loop playsinline preload="none" disablepictureinpicture tabindex="-1">${(Array.isArray(videoSrc)?videoSrc:[videoSrc]).map(src=>`<source src="${src}" type="${src.endsWith(".mp4")?"video/mp4":"video/webm"}">`).join("")}</video></div>`;
+    <div class="vf-flame"><img src="${stillSrc}" alt=""></div>`;
   const img=box.querySelector(".vf-can"), glow=box.querySelector(".vf-glow"), flame=box.querySelector(".vf-flame");
-  const video=box.querySelector("video"), loop=box.querySelector(".vf-loop"), ctx=canvas.getContext("2d");
+  const loop=flame.querySelector("img"), ctx=canvas.getContext("2d");
   wrap.insertBefore(box,canvas);
-  video.muted=true; video.defaultMuted=true; video.playsInline=true;
-  const crop=.035, vfAspect=670/432, vfWidth=.54;
+  const crop=.035, vfAspect=372/240, vfWidth=.54;
   const topFactor=vfWidth*vfAspect*(1-crop)-CAN.rim;
-  let W,H,head,RES,R,raf=0,timer=0,last=0,heat=0,heatS=0,alive=true,near=false,attempt=0,sparks=[];
-  const fallback=()=>{
-    if(!alive || reduce || !near || flame.classList.contains("is-playing")) return;
-    if(!loop.getAttribute("src").endsWith(".gif")) loop.src="drop-we-are-still-here/drop-fire-loop.gif";
-  };
-  function play(){
-    if(reduce || !alive || !near || !video.paused) return;
-    const token=++attempt; clearTimeout(timer); timer=setTimeout(()=>{if(token===attempt) fallback();},2500);
-    video.play()?.catch(()=>{if(token===attempt) fallback();});
-  }
-  video.addEventListener("playing",()=>{ if(!alive || !near) return; clearTimeout(timer); flame.classList.add("is-playing"); });
-  video.addEventListener("error",()=>{ flame.classList.remove("is-playing"); fallback(); });
-  video.querySelector("source:last-child")?.addEventListener("error",()=>{ flame.classList.remove("is-playing"); fallback(); });
+  let W,H,head,RES,R,raf=0,last=0,heat=0,heatS=0,alive=true,near=false,sparks=[];
+  const setLoop=src=>{if(loop.getAttribute("src")!==src)loop.src=src;};
+  loop.addEventListener("error",()=>{if(loop.getAttribute("src")===loopSrc)setLoop(stillSrc);});
   function layout(){
     W=wrap.clientWidth;H=wrap.clientHeight;RES=heroReserve(wrap,W,H);
     head=Math.round(Math.max(28,Math.min(54,H*.065)));
@@ -2779,7 +2767,7 @@ function videoFire(canvas, photoSrc, videoSrc){
     R={x,y,size,rim};
     img.style.cssText=`left:${x}px;top:${y}px;width:${size}px;height:${size}px`;
     flame.style.cssText=`left:${x+size/2-width/2}px;top:${head}px;width:${width}px;height:${full*(1-crop)}px`;
-    video.style.height=loop.style.height=`${full}px`;
+    loop.style.height=`${full}px`;
     glow.style.cssText=`left:${x+size/2-gr}px;top:${rim-gr}px;width:${2*gr}px;height:${2*gr}px;opacity:.34`;
     canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx?.setTransform(dpr,0,0,dpr,0,0);
   }
@@ -2808,16 +2796,16 @@ function videoFire(canvas, photoSrc, videoSrc){
   function show(visible){
     if(visible===near)return;
     near=visible;
-    if(near){play();last=0;if(!raf&&!reduce)raf=requestAnimationFrame(frame);}
-    else{attempt++;clearTimeout(timer);video.pause();cancelAnimationFrame(raf);raf=0;}
+    if(near){if(!reduce)setLoop(loopSrc);last=0;if(!raf&&!reduce)raf=requestAnimationFrame(frame);}
+    else{setLoop(stillSrc);cancelAnimationFrame(raf);raf=0;}
   }
   layout();addEventListener("resize",onResize);
   const io=window.IntersectionObserver?new IntersectionObserver(entries=>show(Boolean(entries[0]?.isIntersecting)),{rootMargin:"240px 0px"}):null;
   if(io)io.observe(wrap);else show(true);
   return {
-    burst(){ if(!reduce){heat=Math.min(1,heat+.24);for(let n=0;n<20;n++)spark(1.3+heat);play();} },
+    burst(){ if(!reduce){heat=Math.min(1,heat+.24);for(let n=0;n<20;n++)spark(1.3+heat);} },
     heat:()=>heatS,
-    stop(){alive=false;attempt++;clearTimeout(timer);cancelAnimationFrame(raf);io?.disconnect();removeEventListener("resize",onResize);video.pause();box.remove();}
+    stop(){alive=false;cancelAnimationFrame(raf);io?.disconnect();removeEventListener("resize",onResize);box.remove();}
   };
 }
 function glFire(canvas, src){
@@ -3035,9 +3023,9 @@ function fireSound(getHeat, fileUrl){
 function startFire(canvas){
   const an=$("#annNow"); if(an) an.onclick=()=>go("obnova");
   const noop={stop(){},burst(){},heat:()=>0};
-  let f=noop, led=noop, snd=null, soundOn=true;
+  let f=noop, led=noop, snd=null, soundOn=false, soundChosen=false;
   const glOrPhoto=()=>{ try{ return glFire(canvas, IMG.can) || photoFire(canvas, IMG.can); }catch(e){ console.error(e); try{ return photoFire(canvas, IMG.can); }catch(e2){ console.error(e2); return noop; } } };
-  if(CONFIG.fireVideo){ try{ f=videoFire(canvas, IMG.canBg||IMG.can, CONFIG.fireVideo) || glOrPhoto(); }catch(e){ console.error(e); f=glOrPhoto(); } }
+  if(CONFIG.fireLoop){ try{ f=loopFire(canvas, IMG.canBg||IMG.can, CONFIG.fireLoop) || glOrPhoto(); }catch(e){ console.error(e); f=glOrPhoto(); } }
   else f=glOrPhoto();
   try{ led=startLed($("#led"), LED_TEXT); }catch(e){ console.error(e); }
   const heroText=$(".hero-text");
@@ -3046,11 +3034,11 @@ function startFire(canvas){
   const btn=$("#soundBtn");
   const paint=()=>{ btn.textContent = soundOn ? "звук: вкл" : "звук: выкл"; btn.setAttribute("aria-pressed",soundOn); };
   const ensureSound=()=>{ if(!snd && soundOn){ try{ snd=fireSound(()=>f.heat(), CONFIG.fireSound); }catch(e){ console.error(e); } } if(snd){ snd.resume(); snd.setMuted(!soundOn); } };
-  btn.onclick=()=>{ soundOn=!soundOn; paint(); ensureSound(); };
+  btn.onclick=()=>{ soundChosen=true; soundOn=!soundOn; paint(); ensureSound(); };
   paint();
   stopFire=()=>{ f.stop(); led.stop(); if(snd) snd.stop(); if(ro) ro.disconnect(); };
   const not=$("#not"); let on=true;
-  function onTap(){ f.burst(); ensureSound(); on=!on; not.classList.toggle("off",!on); }
+  function onTap(){ f.burst(); if(!soundChosen){soundChosen=true; soundOn=true; paint();} ensureSound(); on=!on; not.classList.toggle("off",!on); }
   canvas.addEventListener("click",onTap);
 }
 
