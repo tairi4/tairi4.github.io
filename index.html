@@ -273,6 +273,20 @@ img.lt{display:block;width:auto;max-width:100%;height:auto}
 .modal-info .price{font-family:var(--mono);font-size:20px}
 .modal-info p{margin:0;color:#cfc7ba}
 .sizes{display:flex;gap:8px;flex-wrap:wrap}
+/* Size chart for the white release longsleeve */
+.release-size-guide{min-width:0;margin:6px 0 0;background:var(--asphalt);border:1px solid var(--line);font-size:clamp(12px,2.7vw,15px)}
+.release-size-guide .checker{height:10px;background-size:10px 10px}
+.release-size-guide table{width:100%;border-collapse:collapse;table-layout:fixed;color:var(--bone);font-variant-numeric:tabular-nums}
+.release-size-guide caption{padding:10px 9px;text-align:left;background:var(--ink);font-weight:700;font-size:1.16em}
+.release-size-guide col:first-child{width:41%}
+.release-size-guide th,.release-size-guide td{border-block-start:1px solid var(--line);padding:.64em .12em;text-align:center;line-height:1.18}
+.release-size-guide th+th,.release-size-guide th+td,.release-size-guide td+td{border-inline-start:1px solid var(--line)}
+.release-size-guide thead th{color:var(--flame);background:#20150f;white-space:nowrap}
+.release-size-guide tr>th:first-child{text-align:left;padding-inline:8px;white-space:normal}
+.release-size-guide tbody th{font-weight:400}
+.release-size-guide td{font-weight:700}
+.release-size-guide small{display:block;color:var(--smoke);padding:7px 8px;border-block-start:1px solid var(--line)}
+
 .size{min-width:48px;padding:10px 12px;background:none;border:1px solid var(--line);font-family:var(--mono);font-size:14px}
 .size[aria-pressed="true"]{border-color:var(--flame);color:var(--flame)}
 .btn{background:var(--flame);color:var(--ink);border:0;padding:16px 22px;font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;transition:background .2s}
@@ -2415,6 +2429,20 @@ function openProduct(p){
         <div class="sizes">${p.sizes.map(s=>outOf(p.id,s)?`<button class="size out" disabled title="нет в наличии">${s}</button>`:`<button class="size" aria-pressed="${single}" data-size="${s}" ${single?"disabled":""}>${s}</button>`).join("")}</div></div>`
         : ["hoodie","collab"].includes(p.line) ? `<p class="size-hint">Размер укажи в комментарии к заказу.</p>` : ""}
       ${action}
+      ${isReleaseLongsleeve?`<section class="release-size-guide" aria-label="Размерная сетка">
+        <div class="checker" aria-hidden="true"></div>
+        <table>
+          <caption>Размерная сетка</caption>
+          <colgroup><col><col span="5"></colgroup>
+          <thead><tr><th scope="col">Замеры, см</th><th scope="col">S</th><th scope="col">M</th><th scope="col">L</th><th scope="col">XL</th><th scope="col">2XL</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Длина изделия</th><td>71</td><td>73</td><td>76</td><td>78</td><td>≈80</td></tr>
+            <tr><th scope="row">Ширина изделия</th><td>56</td><td>58</td><td>60</td><td>62</td><td>≈64</td></tr>
+            <tr><th scope="row">Длина рукава</th><td>60</td><td>60</td><td>61</td><td>63</td><td>≈65</td></tr>
+          </tbody>
+        </table>
+        <small>Допуск по замерам: ±2 см</small>
+      </section>`:""}
     </div></div>`;
   showDialog(m);
   const zoomGallery=canZoom?bindGalleryZoom(m.querySelector(".gal-track")):null;
