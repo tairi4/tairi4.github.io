@@ -265,7 +265,11 @@ img.lt{display:block;width:auto;max-width:100%;height:auto}
 .modal-pic{position:relative;background:var(--asphalt-2);width:100%;aspect-ratio:4/5;align-self:start}
 .modal-pic svg{position:absolute;inset:8%;width:84%;height:84%}
 .modal-info{padding:28px;display:flex;flex-direction:column;gap:18px}
-.modal-info h3{font-family:var(--display);font-weight:700;letter-spacing:-.035em;font-size:clamp(28px,4vw,40px);line-height:1}
+.modal-info h3,.modal-product-heading h3{font-family:var(--display);font-weight:700;letter-spacing:-.035em;font-size:clamp(28px,4vw,40px);line-height:1}
+.modal-product-heading{grid-column:1/-1;padding:20px 62px 18px 28px;background:var(--asphalt)}
+.modal-product-heading .label{display:block;margin-bottom:8px}
+.modal-product-heading h3{margin:0}
+@media(max-width:760px){.modal-product-heading{padding:16px 58px 15px 20px}}
 .modal-info .price{font-family:var(--mono);font-size:20px}
 .modal-info p{margin:0;color:#cfc7ba}
 .sizes{display:flex;gap:8px;flex-wrap:wrap}
@@ -1487,7 +1491,7 @@ const DROP_FULL_PHOTOS=Object.freeze({
   drop_long_sleeve:{src:"drop-we-are-still-here/long-sleeve-full.jpg",label:"Рукав"}
 });
 const PRODUCTS = [
-  {id:"tahiry-we-are-still-here-longsleeve",line:"longsleeve",photos:["drop_long_back","drop_long_front","drop_long_sleeve"],name:"мы всё ещё здесь",price:null,sizes:["S","M","L","XL","2XL"],soon:true,
+  {id:"tahiry-we-are-still-here-longsleeve",line:"longsleeve",photos:["drop_long_back","drop_long_front","drop_long_sleeve"],name:"мы всё ещё здесь",price:3900,sizes:["S","M","L","XL","2XL"],
    desc:"лонгслив по мотивам ставшего знаменитым выселенного дома, граффити TAHIRY на нём и пейзажа вокруг.\n\nна груди окно с персонажем в капюшоне, машущим рукой. если приглядеться, его можно заметить и сзади.",
    bullets:["свободный крой без резинок","100% хлопок, 205 г","качественные принты, напечатанные методом шелкографии","фирменная бирка TAHIRY","стикеры в подарок"],note:"Наличие уточняется."},
   /* Обнова 1/1: photos — фото по порядку, первое идёт на карточку.
@@ -1722,6 +1726,7 @@ function saveCart(){
 const app = $("#app");
 
 function renderHome(){
+  const drop=PRODUCTS.find(p=>p.id==="tahiry-we-are-still-here-longsleeve");
   app.innerHTML = `
   <section class="hero grain" aria-label="TAHIRY">
     <div class="hero-top drop-compact-ticker">
@@ -1754,7 +1759,7 @@ function renderHome(){
     <a class="drop-product" href="#home/item/tahiry-we-are-still-here-longsleeve" data-open="tahiry-we-are-still-here-longsleeve" aria-haspopup="dialog">
       <span class="drop-product-title"><img src="drop-we-are-still-here/drop-long-title.png" alt="Белый лонгслив"></span>
       <span class="drop-shirts"><svg class="drop-shirt-front" viewBox="29 102 303 249" aria-hidden="true"><defs><clipPath id="drop-clip-front"><path d="M149 107 Q168 111 181 110 Q200 110 212 106 C226 113 239 117 248 122 Q255 125 258 135 L327 325 Q328 329 322 331 L291 339 Q288 341 285 334 L262 278 L265 341 Q266 347 262 346 Q184 352 97 346 Q93 347 93 341 L96 279 L73 335 Q72 340 67 338 L35 331 Q31 330 33 324 L101 134 Q105 123 119 120 Z"/></clipPath></defs><image href="drop-we-are-still-here/long-front.jpg" width="360" height="450" clip-path="url(#drop-clip-front)"/></svg><svg class="drop-shirt-back" viewBox="29 102 303 249" aria-hidden="true"><defs><clipPath id="drop-clip-back"><path d="M148 106 C162 106 174 114 194 108 L213 106 C225 112 239 117 248 122 Q255 125 259 137 L327 326 Q327 329 322 330 L290 338 Q287 340 286 333 L263 278 L264 337 Q266 347 261 346 Q187 352 96 346 Q92 347 93 340 L96 278 L73 336 Q72 340 67 339 L35 330 Q31 329 33 325 L101 133 Q105 123 119 120 Z"/></clipPath></defs><image href="drop-we-are-still-here/long-back.jpg" width="360" height="450" clip-path="url(#drop-clip-back)"/></svg></span>
-      <span class="drop-product-sub"><span class="label">Скоро</span><span class="drop-product-open">Выбрать размер</span></span>
+      <span class="drop-product-sub"><span class="drop-product-price">${rub(drop.price)}</span><span class="drop-product-open">Выбрать размер</span></span>
     </a>
     </div>
   </section>
@@ -2357,7 +2362,10 @@ function openProduct(p){
   const single = avail.length<=1 && p.sizes.length<=1;
   let size = p.sizes.length===1 ? p.sizes[0] : single ? "" : null;
   const m = $("#modal");
-  const canZoom=p.id==="tahiry-we-are-still-here-longsleeve" && p.photos?.length;
+  const isReleaseLongsleeve=p.id==="tahiry-we-are-still-here-longsleeve";
+  const canZoom=isReleaseLongsleeve && p.photos?.length;
+  const heading=`<span class="label">${p.line==="art"?"Искусство"+(p.year?` · ${p.year}`:""):p.line==="obnova"?"Обнова 1/1":p.line==="longsleeve"?"Лонгслив":(MERCH_TABS.find(t=>t.id===p.line)||{label:""}).label}</span>
+      <h3>${nbsp(p.name)}</h3>`;
   const action = p.sold ? `<button class="btn" disabled>Продано</button><a class="btn ghost" style="text-align:center;text-decoration:none" href="${CONFIG.tg}" target="_blank" rel="noopener">Спросить о похожей работе</a>`
     : p.held ? `<p class="p-note">Эту вещь сейчас оплачивают. Если оплата не пройдёт, бронь снимется и вещь снова можно будет купить.</p><button class="btn" disabled>Бронь</button>`
     : p.soon ? `<button class="btn" disabled>Скоро</button>`
@@ -2365,14 +2373,14 @@ function openProduct(p){
     : `<button class="btn" id="addBtn" ${single?"":"disabled"}>${single?"В корзину":"Выбери размер"}</button>`;
   m.innerHTML = `<div class="modal-box" data-product-id="${p.id}" role="dialog" aria-modal="true" aria-label="${p.name}">
     <button class="x" id="closeModal" aria-label="Закрыть">×</button>
+    ${isReleaseLongsleeve?`<header class="modal-product-heading">${heading}</header>`:""}
     ${p.photos?.length?`<div class="modal-gal"><div class="modal-pic${p.line==="art"?" contain":""}">${p.line==="obnova"?'<span class="badge">1/1</span>':""}
         <div class="gal-track${canZoom?" can-zoom":""}" tabindex="0" aria-label="Фото товара, листайте${canZoom?"; для увеличения разведите два пальца":""}">${p.photos.map((k,i)=>`<div class="gal-slide">${/\.mp4$/.test(IMG[k]||"")?`<video src="${IMG[k]}" poster="${IMG[k+"_s"]||""}" muted loop playsinline preload="metadata" aria-label="${p.name}, видео"></video>`:productGalleryImage(k,p,i)}</div>`).join("")}</div>
         ${p.photos.length>1?`<button class="gal-nav prev" aria-label="Предыдущее фото">‹</button><button class="gal-nav next" aria-label="Следующее фото">›</button><span class="gal-count">1 / ${p.photos.length}</span>`:""}</div>
       ${p.photos.length>1?`<div class="gal-thumbs">${p.photos.map((k,i)=>`<button data-gi="${i}" class="${i?"":"on"}${/\.mp4$/.test(IMG[k]||"")?" vid":""}" aria-label="${/\.mp4$/.test(IMG[k]||"")?"Видео":"Фото "+(i+1)}"><img src="${IMG[k+"_s"]||IMG[k]}" alt=""></button>`).join("")}</div>`:""}</div>`
     : `<div class="modal-pic">${p.line==="obnova"?'<span class="badge">1/1</span>':""}${pic(p)}</div>`}
     <div class="modal-info">
-      <span class="label">${p.line==="art"?"Искусство"+(p.year?` · ${p.year}`:""):p.line==="obnova"?"Обнова 1/1":p.line==="longsleeve"?"Лонгслив":(MERCH_TABS.find(t=>t.id===p.line)||{label:""}).label}</span>
-      <h3>${nbsp(p.name)}</h3>
+      ${isReleaseLongsleeve?"":heading}
       ${p.soon && p.price===null?"":`<div class="price">${p.oldPrice?`<s style="color:var(--smoke);font-size:15px;margin-right:8px">${rub(p.oldPrice)}</s>`:""}${p.sold?"Продано":p.held?"Бронь":p.price?rub(p.price):"Цена по запросу"}</div>`}
       ${String(p.desc||"").split("\n\n").filter(Boolean).map(t=>`<p>${t}</p>`).join("")}
       ${p.bullets?`<ul class="specs">${p.bullets.map(b=>`<li>${b}</li>`).join("")}</ul>`:""}
