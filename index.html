@@ -269,6 +269,8 @@ img.lt{display:block;width:auto;max-width:100%;height:auto}
 .modal-product-heading{grid-column:1/-1;padding:20px 62px 18px 28px;background:var(--asphalt)}
 .modal-product-heading .label{display:block;margin-bottom:8px}
 .modal-product-heading h3{margin:0}
+.etock-gal-zoom{position:absolute;z-index:3;bottom:12px;left:12px;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:#1514128f;color:#fff;font-size:25px;line-height:1}
+.etock-gal-zoom:hover,.etock-gal-zoom:focus-visible{background:#151412dc}
 @media(max-width:760px){.modal-product-heading{padding:16px 58px 15px 20px}}
 .modal-info .price{font-family:var(--mono);font-size:20px}
 .modal-info p{margin:0;color:#cfc7ba}
@@ -2356,8 +2358,9 @@ function syncProduct(id){
   if(focusClose) $("#closeModal").focus({preventScroll:true});
 }
 function productGalleryImage(key, product, index){
-  const canZoom=product.id==="tahiry-we-are-still-here-longsleeve";
-  const photo=canZoom && Object.hasOwn(DROP_FULL_PHOTOS,key) ? DROP_FULL_PHOTOS[key] : null;
+  const isLong=product.id==="tahiry-we-are-still-here-longsleeve";
+  const canZoom=isLong||product.id===ETOCK_SKU;
+  const photo=isLong && Object.hasOwn(DROP_FULL_PHOTOS,key) ? DROP_FULL_PHOTOS[key] : null;
   const alt=photo ? photo.label : `${product.name}, фото ${index+1} из ${product.photos.length}`;
   return `<img${canZoom?' class="gal-zoom-image"':''} src="${photo?.src||IMG[key]||IMG[key+"_s"]}" alt="${alt}" decoding="async" draggable="false">`;
 }
@@ -2437,7 +2440,12 @@ function bindGalleryZoom(track){
     const p=focal(e.clientX,e.clientY), k=clamp(scale*Math.exp(-e.deltaY*.004),1,3);
     apply(k,p.x-(p.x-x)*k/scale,p.y-(p.y-y)*k/scale);
   },{passive:false});
-  return {reset};
+  function toggle(){
+    if(!active())return false;
+    apply(scale>1.003?1:2.35,0,0);
+    return scale>1.003;
+  }
+  return {reset,toggle};
 }
 function openProduct(p){
   const avail = p.sizes.filter(s=>!outOf(p.id,s));
@@ -2448,7 +2456,8 @@ function openProduct(p){
   const m = $("#modal");
   const isReleaseLongsleeve=p.id==="tahiry-we-are-still-here-longsleeve";
   const isEtock=p.id===ETOCK_SKU;
-  const canZoom=(isReleaseLongsleeve||isEtock) && p.photos?.length;
+  const headingAboveGallery=isReleaseLongsleeve||isEtock;
+  const canZoom=headingAboveGallery && p.photos?.length;
   const heading=`<span class="label">${p.line==="art"?"Искусство"+(p.year?` · ${p.year}`:""):p.line==="obnova"?"Обнова 1/1":p.line==="longsleeve"?"Лонгслив":(MERCH_TABS.find(t=>t.id===p.line)||{label:""}).label}</span>
       <h3>${nbsp(p.name)}</h3>`;
   const action = p.sold ? `<button class="btn" disabled>Продано</button><a class="btn ghost" style="text-align:center;text-decoration:none" href="${CONFIG.tg}" target="_blank" rel="noopener">Спросить о похожей работе</a>`
@@ -2458,14 +2467,15 @@ function openProduct(p){
     : `<button class="btn" id="addBtn" ${single?"":"disabled"}>${single?"В корзину":"Выбери размер"}</button>`;
   m.innerHTML = `<div class="modal-box" data-product-id="${p.id}" role="dialog" aria-modal="true" aria-label="${p.name}">
     <button class="x" id="closeModal" aria-label="Закрыть">×</button>
-    ${isReleaseLongsleeve?`<header class="modal-product-heading">${heading}</header>`:""}
+    ${headingAboveGallery?`<header class="modal-product-heading">${heading}</header>`:""}
     ${p.photos?.length?`<div class="modal-gal"><div class="modal-pic${p.line==="art"?" contain":""}">${p.line==="obnova"?'<span class="badge">1/1</span>':""}
         <div class="gal-track${canZoom?" can-zoom":""}" tabindex="0" aria-label="Фото товара, листайте${canZoom?"; для увеличения разведите два пальца":""}">${p.photos.map((k,i)=>`<div class="gal-slide">${/\.mp4$/.test(IMG[k]||"")?`<video src="${IMG[k]}" poster="${IMG[k+"_s"]||""}" muted loop playsinline preload="metadata" aria-label="${p.name}, видео"></video>`:productGalleryImage(k,p,i)}</div>`).join("")}</div>
+        ${isEtock?`<button type="button" class="etock-gal-zoom" aria-label="Увеличить фото" aria-pressed="false">＋</button>`:""}
         ${p.photos.length>1?`<button class="gal-nav prev" aria-label="Предыдущее фото">‹</button><button class="gal-nav next" aria-label="Следующее фото">›</button><span class="gal-count">1 / ${p.photos.length}</span>`:""}</div>
       ${p.photos.length>1?`<div class="gal-thumbs">${p.photos.map((k,i)=>`<button data-gi="${i}" class="${i?"":"on"}${/\.mp4$/.test(IMG[k]||"")?" vid":""}" aria-label="${/\.mp4$/.test(IMG[k]||"")?"Видео":"Фото "+(i+1)}"><img src="${IMG[k+"_s"]||IMG[k]}" alt=""></button>`).join("")}</div>`:""}</div>`
     : `<div class="modal-pic">${p.line==="obnova"?'<span class="badge">1/1</span>':""}${pic(p)}</div>`}
     <div class="modal-info">
-      ${isReleaseLongsleeve?"":heading}
+      ${headingAboveGallery?"":heading}
       ${p.soon && p.price===null?"":`<div class="price">${p.oldPrice?`<s style="color:var(--smoke);font-size:15px;margin-right:8px">${rub(p.oldPrice)}</s>`:""}${p.sold?"Продано":p.held?"Бронь":p.price?rub(p.price):"Цена по запросу"}</div>`}
       ${typeof p.descriptionOverride==="string"?editedDescription(p.descriptionOverride):
         String(p.desc||"").split("\n\n").filter(Boolean).map(t=>`<p>${t}</p>`).join("")+
@@ -2495,6 +2505,17 @@ function openProduct(p){
     </div></div>`;
   showDialog(m);
   const zoomGallery=canZoom?bindGalleryZoom(m.querySelector(".gal-track")):null;
+  const zoomButton=m.querySelector(".etock-gal-zoom");
+  if(zoomButton&&zoomGallery){
+    const track=m.querySelector(".gal-track");
+    zoomButton.onclick=()=>zoomGallery.toggle();
+    new MutationObserver(()=>{
+      const on=track.classList.contains("is-magnified");
+      zoomButton.textContent=on?"−":"＋";
+      zoomButton.setAttribute("aria-label",on?"Уменьшить фото":"Увеличить фото");
+      zoomButton.setAttribute("aria-pressed",String(on));
+    }).observe(track,{attributes:true,attributeFilter:["class"]});
+  }
   if(p.photos && p.photos.length>1){
     const G=p.photos, track=m.querySelector(".gal-track"), cnt=m.querySelector(".gal-count"); let gi=0;
     const thumbs=m.querySelector(".gal-thumbs");
@@ -3165,13 +3186,14 @@ const coverMuted={etock:false,previous:false};
 const smoothLevel=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
 function bindScrollCoverMusic({key,audio,trigger,cover,src,first=false}){
   if(!audio||!trigger||!cover)return ()=>{};
-  const overlays=["#modal","#drawer","#menu","#burn"].map(q=>$(q)).filter(Boolean);
+  const overlays=["#drawer","#menu","#burn"].map(q=>$(q)).filter(Boolean);
   const control=new AbortController(), {signal}=control;
   let frame=0, pending=false, retry=false, gain=null, pauseTimer=0;
-  let node=null;
+  let node=null, beganAt=0;
   audio.src=src;
+  try{audio.volume=0;}catch(e){}
   function level(){
-    if(signal.aborted||coverMuted[key]||document.hidden||!cover.isConnected||readRoute().item||overlays.some(el=>!el.hidden))return 0;
+    if(signal.aborted||coverMuted[key]||document.hidden||!cover.isConnected||overlays.some(el=>!el.hidden))return 0;
     const r=cover.getBoundingClientRect(),h=window.innerHeight;
     if(r.bottom<=64||r.top>=h*.88)return 0;
     const span=Math.max(1,Math.min(r.height,h*.76));
@@ -3192,31 +3214,38 @@ function bindScrollCoverMusic({key,audio,trigger,cover,src,first=false}){
       // Do not redirect an already autoplaying media element into a suspended context.
       c.resume().then(()=>{
         if(signal.aborted||gain||c.state!=="running")return;
-        const g=c.createGain();g.gain.value=level();g.connect(c.destination);
+        const g=c.createGain();g.gain.value=audio.paused?0:volumeFor(level());g.connect(c.destination);
         node=c.createMediaElementSource(audio);node.connect(g);
         gain=g;audio.volume=1;
       }).catch(()=>{});
     }catch(e){}
   }
+  const rise=first?330:900;
+  const volumeFor=vol=>vol*smoothLevel((performance.now()-beganAt)/rise);
+  function output(vol){
+    if(gain)gain.gain.setTargetAtTime(vol,musicContext.currentTime,.075);
+    else try{audio.volume=vol;}catch(e){}
+  }
   function update(gesture=false){
     if(gesture)activateGain();
     const vol=level();
-    if(gain){gain.gain.setTargetAtTime(vol,musicContext.currentTime,.075);}
-    else if(vol||!audio.paused){try{audio.volume=vol;}catch(e){}}
+    if(!vol||!audio.paused)output(volumeFor(vol));
+    if(vol>.001&&!audio.paused&&performance.now()-beganAt<rise)queue();
     if(vol<=.001){
       if(!audio.paused&&!pauseTimer)pauseTimer=setTimeout(()=>{pauseTimer=0;if(level()<=.001)audio.pause();paint();},gain?240:0);
       paint();return;
     }
     clearTimeout(pauseTimer);pauseTimer=0;
     if(!audio.paused||pending||(retry&&!gesture)){paint();return;}
-    pending=true;
+    pending=true;beganAt=performance.now();output(0);
     audio.play().then(()=>{retry=false;if(signal.aborted)audio.pause();}).catch(()=>{retry=true;}).finally(()=>{pending=false;paint();});
   }
   const queue=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;update();});};
   trigger.addEventListener("click",()=>{coverMuted[key]=!audio.paused&&!coverMuted[key];update(true);},{signal});
   document.addEventListener("click",e=>{if(!trigger.contains(e.target))update(true);},{signal});
   document.addEventListener("keydown",()=>update(true),{signal});
-  for(const name of ["playing","pause","error"])audio.addEventListener(name,paint,{signal});
+  audio.addEventListener("playing",()=>{beganAt=performance.now();output(0);paint();queue();},{signal});
+  for(const name of ["pause","error"])audio.addEventListener(name,paint,{signal});
   for(const name of ["scroll","resize","hashchange","pageshow"])window.addEventListener(name,queue,{passive:true,signal});
   window.addEventListener("pagehide",()=>audio.pause(),{signal});
   document.addEventListener("visibilitychange",()=>{if(document.hidden)audio.pause();else queue();},{signal});
