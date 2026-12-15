@@ -749,6 +749,8 @@ mask-image:var(--art);mask-size:100% 100%;mask-repeat:no-repeat;
 .etock-cta{display:inline-grid;place-items:center;margin:clamp(12px,2.4vw,27px) 0 0;background:#ff914e;color:#151310;min-height:44px;padding:10px 18px;font:700 clamp(12px,1.05vw,14px)/1.15 var(--body);text-transform:uppercase;text-decoration:none}
 .etock-cta:hover,.etock-cta:focus-visible{background:#ffa263}
 .etock-kit{max-width:760px;margin:clamp(25px,4vw,47px) auto clamp(72px,10vw,128px)}
+.tab[data-tab="etock"]{text-transform:none}
+.item[data-open="tahiry-etock-zip-hoodie"] .name,[data-product-id="tahiry-etock-zip-hoodie"] h3{text-transform:none}
 .etock-kit img{width:100%;height:auto}
 .etock-previous{width:max-content;max-width:100%;margin:0 auto 20px;min-height:44px;display:grid;place-items:center;font-size:12px;line-height:1.35;letter-spacing:.11em;text-transform:uppercase;text-decoration:none;color:#b5b4b1}
 .etock-previous:hover{color:#fff}.etock-previous svg{width:15px;height:15px}
@@ -1501,7 +1503,7 @@ document.querySelector(".logo").innerHTML = LOGO_SVG;
    НАСТРОЙКИ — всё, что меняется без программиста
    ========================================================= */
 const CONFIG = {
-  freeShippingFrom: 7000,   // бесплатная доставка от, ₽
+  freeShippingFrom: 8000,   // бесплатная доставка от, ₽
   shippingPrice: 450,       // доставка СДЭК, ₽
   tg: "https://t.me/tairi",           // личка: заказы, тату, цена по запросу
   channel: "https://t.me/tahiry",     // канал
@@ -1538,7 +1540,7 @@ IMG.etock_front="etock-catalog-front.webp";
 IMG.etock_embroidery="etock-catalog-embroidery.webp";
 const ETOCK_SKU="tahiry-etock-zip-hoodie";
 const PRODUCTS = [
-  {id:ETOCK_SKU, line:"hoodie", name:"Зип-худи ETOCK × TAHIRY", price:7000, sizes:["S","M","L","XL"], photos:["etock_back","etock_front","etock_embroidery"], desc:"Оверсайз зип-худи в коллаборации с ETOCK.\n\nНа спине — шрифты, логотипы и персонажи. В этот раз пистолет у Таири, а горящий бак у Етока. Принт напечатан белой пластизолью методом шелкографии.\n\nСпереди персонаж в капюшоне с ТТ, вышитый белыми и чёрными нитками.\n\n100% хлопок, футер 3-нитка «петелька», 340 г/м².", kind:"tee", color:"#171717", ink:"#eee"},
+  {id:ETOCK_SKU, line:"etock", name:"зип худи", price:7000, sizes:["S","M","L","XL"], photos:["etock_back","etock_front","etock_embroidery"], desc:"Оверсайз зип-худи в коллаборации с ETOCK.\n\nНа спине — шрифты, логотипы и персонажи. В этот раз пистолет у Таири, а горящий бак у Етока. Принт напечатан белой пластизолью методом шелкографии.\n\nСпереди персонаж в капюшоне с ТТ, вышитый белыми и чёрными нитками.\n\n100% хлопок, футер 3-нитка «петелька», 340 г/м².", kind:"tee", color:"#171717", ink:"#eee"},
   {id:"tahiry-we-are-still-here-longsleeve",line:"longsleeve",photos:["drop_long_back","drop_long_front","drop_long_sleeve"],name:"мы всё ещё здесь",price:3900,sizes:["S","M","L","XL","2XL"],
    desc:"лонгслив по мотивам ставшего знаменитым выселенного дома, граффити TAHIRY на нём и пейзажа вокруг.\n\nна груди окно с персонажем в капюшоне, машущим рукой. если приглядеться, его можно заметить и сзади.",
    bullets:["свободный крой без резинок","100% хлопок, 205 г","качественные принты, напечатанные методом шелкографии","фирменная бирка TAHIRY","стикеры в подарок"]},
@@ -1648,6 +1650,7 @@ PRODUCTS.forEach(p=>{ if(p.photos) p.photos=p.photos.filter(k=>IMG[k]||IMG[k+"_s
 const OBNOVA_TEXT = "ОБНОВА — рубрика, в которой Таири даёт старой одежде новую жизнь с помощью кастомизации: шелкография, машинная вышивка и другие способы. Каждая вещь в одном экземпляре.";
 const MERCH_TABS = [
   {id:"all",    label:"Все товары", note:""},
+  {id:"etock", label:"tahiry x etock", note:""},
   {id:"longsleeve", label:"Мы всё ещё здесь", note:""},
   {id:"obnova", label:"Обнова 1/1", note:OBNOVA_TEXT},   // те же вещи, что в разделе «Обнова»
   {id:"hoodie", label:"Худи-балахоны", note:"Лимитированные балахоны."},
@@ -3155,70 +3158,75 @@ function fireSound(getHeat, fileUrl){
   };
 }
 
-/* Трек только на обложке. Автозапуск, если его разрешает браузер. */
-let coverMusicMuted=false;
-function bindCoverMusic(){
-  const audio=$("#coverMusicTrack"), trigger=$("#coverSpeaker"), cover=app.querySelector(".drop-cover");
-  const overlays=["#modal","#drawer","#menu","#burn"].map(selector=>$(selector)).filter(Boolean);
-  audio.src=location.hostname==="tairi4.github.io"
-    ? "https://tahiry.world/sound/cover-forgive.m4a"
-    : "sound/cover-forgive.m4a";
-  const controls=new AbortController(), {signal}=controls;
-  let frame=0, pending=false, needsGesture=false, disposed=false;
+
+/* Each cover owns its own track. Web Audio gain lets scroll fading work on iOS. */
+let musicContext=null;
+const coverMuted={etock:false,previous:false};
+const smoothLevel=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+function bindScrollCoverMusic({key,audio,trigger,cover,src,first=false}){
+  if(!audio||!trigger||!cover)return ()=>{};
+  const overlays=["#modal","#drawer","#menu","#burn"].map(q=>$(q)).filter(Boolean);
+  const control=new AbortController(), {signal}=control;
+  let frame=0, pending=false, retry=false, gain=null, pauseTimer=0;
+  let node=null;
+  audio.src=src;
   function level(){
-    if(disposed || coverMusicMuted || document.hidden || !cover.isConnected || readRoute().item || overlays.some(el=>!el.hidden)) return 0;
-    const rect=cover.getBoundingClientRect();
-    if(rect.top>window.innerHeight*.55)return 0;
-    const span=Math.min(rect.height,window.innerHeight);
-    const part=span>0?Math.max(0,Math.min(1,(rect.bottom/span-.08)/.92)):0;
-    return .62*part*part*(3-2*part);
+    if(signal.aborted||coverMuted[key]||document.hidden||!cover.isConnected||readRoute().item||overlays.some(el=>!el.hidden))return 0;
+    const r=cover.getBoundingClientRect(),h=window.innerHeight;
+    if(r.bottom<=64||r.top>=h*.88)return 0;
+    const span=Math.max(1,Math.min(r.height,h*.76));
+    const enter=first?1:smoothLevel((h*.88-r.top)/(h*.36));
+    return .62*enter*smoothLevel((r.bottom-64)/span);
   }
-  function update(fromGesture=false){
-    const volume=level();
-    if(volume===0){audio.pause();return;}
-    audio.volume=volume;
-    if(!audio.paused || pending || (needsGesture&&!fromGesture)) return;
-    pending=true;
-    audio.play().then(()=>{
-      needsGesture=false;
-      if(level()===0) audio.pause();
-    }).catch(error=>{
-      if(error.name==="NotAllowedError") needsGesture=true;
-      else if(fromGesture && !disposed && error.name!=="AbortError") toast("Не удалось включить музыку. Попробуй ещё раз.");
-    }).finally(()=>{pending=false;});
-  }
-  const queue=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;update();});};
-  const observer=new MutationObserver(()=>update());
-  overlays.forEach(el=>observer.observe(el,{attributes:true,attributeFilter:["hidden"]}));
-  const paint=playing=>{
+  function paint(){
+    const playing=!audio.paused&&!coverMuted[key]&&level()>.001;
     trigger.dataset.playing=String(playing);
     trigger.setAttribute("aria-label",playing?"Выключить музыку":"Включить музыку");
-  };
-  trigger.addEventListener("click",()=>{
-    if(!audio.paused){
-      coverMusicMuted=true;
-      audio.pause(); paint(false);
-    }else{
-      coverMusicMuted=false;
-      update(true);
+    trigger.setAttribute("aria-pressed",String(playing));
+  }
+  function activateGain(){
+    if(gain||!(window.AudioContext||window.webkitAudioContext))return;
+    try{
+      musicContext ||= new (window.AudioContext||window.webkitAudioContext)();
+      const c=musicContext;
+      // Do not redirect an already autoplaying media element into a suspended context.
+      c.resume().then(()=>{
+        if(signal.aborted||gain||c.state!=="running")return;
+        const g=c.createGain();g.gain.value=level();g.connect(c.destination);
+        node=c.createMediaElementSource(audio);node.connect(g);
+        gain=g;audio.volume=1;
+      }).catch(()=>{});
+    }catch(e){}
+  }
+  function update(gesture=false){
+    if(gesture)activateGain();
+    const vol=level();
+    if(gain){gain.gain.setTargetAtTime(vol,musicContext.currentTime,.075);}
+    else if(vol||!audio.paused){try{audio.volume=vol;}catch(e){}}
+    if(vol<=.001){
+      if(!audio.paused&&!pauseTimer)pauseTimer=setTimeout(()=>{pauseTimer=0;if(level()<=.001)audio.pause();paint();},gain?240:0);
+      paint();return;
     }
-  },{signal});
-  audio.addEventListener("playing",()=>paint(true),{signal});
-  audio.addEventListener("pause",()=>paint(false),{signal});
-  audio.addEventListener("error",()=>paint(false),{signal});
-  window.addEventListener("scroll",queue,{passive:true,signal});
-  window.addEventListener("resize",queue,{signal});
-  document.addEventListener("visibilitychange",()=>update(),{signal});
+    clearTimeout(pauseTimer);pauseTimer=0;
+    if(!audio.paused||pending||(retry&&!gesture)){paint();return;}
+    pending=true;
+    audio.play().then(()=>{retry=false;if(signal.aborted)audio.pause();}).catch(()=>{retry=true;}).finally(()=>{pending=false;paint();});
+  }
+  const queue=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;update();});};
+  trigger.addEventListener("click",()=>{coverMuted[key]=!audio.paused&&!coverMuted[key];update(true);},{signal});
+  document.addEventListener("click",e=>{if(!trigger.contains(e.target))update(true);},{signal});
+  document.addEventListener("keydown",()=>update(true),{signal});
+  for(const name of ["playing","pause","error"])audio.addEventListener(name,paint,{signal});
+  for(const name of ["scroll","resize","hashchange","pageshow"])window.addEventListener(name,queue,{passive:true,signal});
   window.addEventListener("pagehide",()=>audio.pause(),{signal});
-  window.addEventListener("pageshow",queue,{signal});
-  window.addEventListener("hashchange",()=>update(),{signal});
-  queue();
-  return ()=>{
-    disposed=true; controls.abort(); observer.disconnect();
-    cancelAnimationFrame(frame); audio.pause(); audio.removeAttribute("src"); audio.load();
-  };
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)audio.pause();else queue();},{signal});
+  const obs=new MutationObserver(queue);overlays.forEach(el=>obs.observe(el,{attributes:true,attributeFilter:["hidden"]}));
+  update();
+  return ()=>{control.abort();obs.disconnect();clearTimeout(pauseTimer);cancelAnimationFrame(frame);audio.pause();node?.disconnect();gain?.disconnect();audio.removeAttribute("src");audio.load();};
 }
-
+function bindCoverMusic(){
+ return bindScrollCoverMusic({key:"previous",audio:$("#coverMusicTrack"),trigger:$("#coverSpeaker"),cover:app.querySelector(".drop-cover"),src:"sound/cover-forgive.m4a"});
+}
 
 function bindEtockCover(){
 const foils=[...app.querySelectorAll('.etock-foil')];
@@ -3241,31 +3249,14 @@ function tick(now){
  if(last!==null)time+=Math.min(.065,(now-last)/1000);
  last=now;drawFoil(time);frameId=requestAnimationFrame(tick);
 }
-function resumeFoil(){if(!frameId&&!document.hidden&&document.body.dataset.motion==='playing')frameId=requestAnimationFrame(tick);}
 
- const cover=$("#etock-speaker"), track=$("#etock-track"), frame=app.querySelector(".etock-frame");
- if(!cover||!track||!frame)return ()=>{};
- const ac=new AbortController(), {signal}=ac;
- const modal=$("#modal"), drawer=$("#drawer"), menu=$("#menu");
- const observer=new MutationObserver(()=>update());
- [modal,drawer,menu].filter(Boolean).forEach(e=>observer.observe(e,{attributes:true,attributeFilter:["hidden"]}));
- let muted=false, pending=false, blocked=false;
- track.src="etock-buttechno-808-intro.mp3";track.volume=.62;
- function paint(){const on=!track.paused;cover.dataset.playing=String(on);cover.setAttribute("aria-label",on?"Выключить музыку":"Включить музыку");}
- function update(gesture=false){
-   const b=frame.getBoundingClientRect();
-   if(muted||document.hidden||b.bottom<80||b.top>=window.innerHeight||readRoute().item||[modal,drawer,menu].some(x=>x&&!x.hidden)){track.pause();return;}
-   if(!track.paused||pending||(blocked&&!gesture))return;
-   pending=true;track.play().then(()=>{blocked=false;if(signal.aborted)track.pause();}).catch(()=>{blocked=true;}).finally(()=>{pending=false;paint();});
- }
- cover.addEventListener("click",()=>{muted=!track.paused;update(true);},{signal});
- for(const event of ["playing","pause"])track.addEventListener(event,paint,{signal});
- document.addEventListener("click",e=>{if(!cover.contains(e.target))update(true);},{signal});
- document.addEventListener("visibilitychange",()=>{last=null;if(!document.hidden&&!frameId&&allowMotion.matches)frameId=requestAnimationFrame(tick);update();},{signal});
- for(const event of ["scroll","resize","hashchange"])window.addEventListener(event,()=>update(),{passive:true,signal});
- drawFoil(0);if(allowMotion.matches)frameId=requestAnimationFrame(tick);update();
- return ()=>{ac.abort();observer.disconnect();cancelAnimationFrame(frameId);track.pause();};
+ const c=new AbortController(),{signal}=c;
+ document.addEventListener("visibilitychange",()=>{last=null;if(!document.hidden&&!frameId&&allowMotion.matches)frameId=requestAnimationFrame(tick);},{signal});
+ drawFoil(0);if(allowMotion.matches)frameId=requestAnimationFrame(tick);
+ const stop=bindScrollCoverMusic({key:"etock",audio:$("#etock-track"),trigger:$("#etock-speaker"),cover:app.querySelector(".etock-frame"),src:"etock-buttechno-808-intro.mp3",first:true});
+ return ()=>{c.abort();cancelAnimationFrame(frameId);stop();};
 }
+
 
 function startFire(canvas){
   const stopMusic=bindCoverMusic();
