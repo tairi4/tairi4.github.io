@@ -3191,6 +3191,8 @@ function bindScrollCoverMusic({key,audio,trigger,cover,src,first=false}){
   let frame=0, pending=false, retry=false, gain=null, pauseTimer=0;
   let node=null, beganAt=0, lastUnmaskedLevel=0;
   const viewport=window.visualViewport, productModal=$("#modal");
+  const previousCover=app.querySelector(".drop-cover");
+  const otherTrack=$(first?"#coverMusicTrack":"#etock-track");
   audio.src=src;
   try{audio.volume=0;}catch(e){}
   function level(){
@@ -3200,10 +3202,14 @@ function bindScrollCoverMusic({key,audio,trigger,cover,src,first=false}){
     if(etockModal)return key==="etock"?lastUnmaskedLevel:0;
     if(viewport&&viewport.scale>1.015)return lastUnmaskedLevel;
     const r=cover.getBoundingClientRect(),h=window.innerHeight;
-    if(r.bottom<=64||r.top>=h*.88)return lastUnmaskedLevel=0;
+    if(r.top>=h*.88||(!first&&r.bottom<=64))return lastUnmaskedLevel=0;
     const span=Math.max(1,Math.min(r.height,h*.76));
-    const enter=first?1:smoothLevel((h*.88-r.top)/(h*.36));
-    return lastUnmaskedLevel=.62*enter*smoothLevel((r.bottom-64)/span);
+    // Keep the new drop at full volume while only a sliver of the old
+    // cover is visible. Leave a brief silent band in either direction.
+    const nextTop=previousCover?.getBoundingClientRect().top??Infinity;
+    const enter=first?smoothLevel((nextTop/h-.43)/.23):smoothLevel((.38-nextTop/h)/.25);
+    const exit=first&&previousCover?1:smoothLevel((r.bottom-64)/span);
+    return lastUnmaskedLevel=.62*enter*exit;
   }
   function paint(){
     const playing=!audio.paused&&!coverMuted[key]&&level()>.001;
@@ -3242,11 +3248,14 @@ function bindScrollCoverMusic({key,audio,trigger,cover,src,first=false}){
       paint();return;
     }
     clearTimeout(pauseTimer);pauseTimer=0;
-    if(!audio.paused||pending||(retry&&!gesture)){paint();return;}
+    // A quick swipe can jump over the silent band. Wait for the outgoing
+    // element to finish fading and pause before opening the other one.
+    if(!audio.paused||pending||(otherTrack&&!otherTrack.paused)||(retry&&!gesture)){paint();return;}
     pending=true;beganAt=performance.now();output(0);
     audio.play().then(()=>{retry=false;if(signal.aborted)audio.pause();}).catch(()=>{retry=true;}).finally(()=>{pending=false;paint();});
   }
   const queue=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;update();});};
+  otherTrack?.addEventListener("pause",queue,{signal});
   trigger.addEventListener("click",()=>{coverMuted[key]=!audio.paused&&!coverMuted[key];update(true);},{signal});
   document.addEventListener("click",e=>{if(!trigger.contains(e.target))update(true);},{signal});
   document.addEventListener("keydown",()=>update(true),{signal});
