@@ -3189,16 +3189,21 @@ function bindScrollCoverMusic({key,audio,trigger,cover,src,first=false}){
   const overlays=["#drawer","#menu","#burn"].map(q=>$(q)).filter(Boolean);
   const control=new AbortController(), {signal}=control;
   let frame=0, pending=false, retry=false, gain=null, pauseTimer=0;
-  let node=null, beganAt=0;
+  let node=null, beganAt=0, lastUnmaskedLevel=0;
+  const viewport=window.visualViewport, productModal=$("#modal");
   audio.src=src;
   try{audio.volume=0;}catch(e){}
   function level(){
     if(signal.aborted||coverMuted[key]||document.hidden||!cover.isConnected||overlays.some(el=>!el.hidden))return 0;
+    // A pinched visual viewport and the product overlay must not be treated as scrolling away.
+    const etockModal=productModal&&!productModal.hidden&&productModal.querySelector("[data-product-id]")?.dataset.productId===ETOCK_SKU;
+    if(etockModal)return key==="etock"?lastUnmaskedLevel:0;
+    if(viewport&&viewport.scale>1.015)return lastUnmaskedLevel;
     const r=cover.getBoundingClientRect(),h=window.innerHeight;
-    if(r.bottom<=64||r.top>=h*.88)return 0;
+    if(r.bottom<=64||r.top>=h*.88)return lastUnmaskedLevel=0;
     const span=Math.max(1,Math.min(r.height,h*.76));
     const enter=first?1:smoothLevel((h*.88-r.top)/(h*.36));
-    return .62*enter*smoothLevel((r.bottom-64)/span);
+    return lastUnmaskedLevel=.62*enter*smoothLevel((r.bottom-64)/span);
   }
   function paint(){
     const playing=!audio.paused&&!coverMuted[key]&&level()>.001;
@@ -3207,7 +3212,8 @@ function bindScrollCoverMusic({key,audio,trigger,cover,src,first=false}){
     trigger.setAttribute("aria-pressed",String(playing));
   }
   function activateGain(){
-    if(gain||!(window.AudioContext||window.webkitAudioContext))return;
+    if(gain){if(musicContext.state!=="running")musicContext.resume().catch(()=>{});return;}
+    if(!(window.AudioContext||window.webkitAudioContext))return;
     try{
       musicContext ||= new (window.AudioContext||window.webkitAudioContext)();
       const c=musicContext;
@@ -3247,9 +3253,10 @@ function bindScrollCoverMusic({key,audio,trigger,cover,src,first=false}){
   audio.addEventListener("playing",()=>{beganAt=performance.now();output(0);paint();queue();},{signal});
   for(const name of ["pause","error"])audio.addEventListener(name,paint,{signal});
   for(const name of ["scroll","resize","hashchange","pageshow"])window.addEventListener(name,queue,{passive:true,signal});
+  for(const name of ["resize","scroll"])viewport?.addEventListener(name,queue,{passive:true,signal});
   window.addEventListener("pagehide",()=>audio.pause(),{signal});
   document.addEventListener("visibilitychange",()=>{if(document.hidden)audio.pause();else queue();},{signal});
-  const obs=new MutationObserver(queue);overlays.forEach(el=>obs.observe(el,{attributes:true,attributeFilter:["hidden"]}));
+  const obs=new MutationObserver(queue);[...overlays,productModal].filter(Boolean).forEach(el=>obs.observe(el,{attributes:true,attributeFilter:["hidden"]}));
   update();
   return ()=>{control.abort();obs.disconnect();clearTimeout(pauseTimer);cancelAnimationFrame(frame);audio.pause();node?.disconnect();gain?.disconnect();audio.removeAttribute("src");audio.load();};
 }
@@ -3282,7 +3289,7 @@ function tick(now){
  const c=new AbortController(),{signal}=c;
  document.addEventListener("visibilitychange",()=>{last=null;if(!document.hidden&&!frameId&&allowMotion.matches)frameId=requestAnimationFrame(tick);},{signal});
  drawFoil(0);if(allowMotion.matches)frameId=requestAnimationFrame(tick);
- const stop=bindScrollCoverMusic({key:"etock",audio:$("#etock-track"),trigger:$("#etock-speaker"),cover:app.querySelector(".etock-frame"),src:"etock-buttechno-808-intro.mp3",first:true});
+ const stop=bindScrollCoverMusic({key:"etock",audio:$("#etock-track"),trigger:$("#etock-speaker"),cover:app.querySelector(".etock-lead"),src:"etock-buttechno-808-intro.mp3",first:true});
  return ()=>{c.abort();cancelAnimationFrame(frameId);stop();};
 }
 
