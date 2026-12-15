@@ -733,6 +733,28 @@ body:has(.drop-scroll){overflow-x:clip}
 .drop-line2{left:7.419%;top:23.47%;width:72.788%}
 .drop-button{left:6.047%;top:38.02%;width:44.65%;height:7.156%;font-size:clamp(12px,3.056vw,22px)}
 }
+.etock-ink{width:min(100%,810px);aspect-ratio:1200 / 819;margin:auto;position:relative;background:#d3d5d7;isolation:isolate;overflow:hidden;
+mask-image:var(--art);mask-size:100% 100%;mask-repeat:no-repeat;
+-webkit-mask-image:var(--art);-webkit-mask-size:100% 100%;-webkit-mask-repeat:no-repeat;--art:url('etock-foil-mask.webp')}
+.etock-ink{background:linear-gradient(151deg,#758b97 0%,#657da5 23%,#9975aa 44%,#507f8b 67%,#9f7189 84%,#b0a7b3 100%)}
+.etock-foil{position:absolute;inset:-37%;pointer-events:none;background-repeat:no-repeat;will-change:transform,opacity}
+.etock-foil.cool{background:radial-gradient(ellipse 29% 42% at 45% 37%,#fdfdff 0%,#eeeaff 10%,#a7c7ff 21%,#637de4 34%,#7557c7b5 56%,#7557c700 96%)}
+.etock-foil.warm{background:radial-gradient(ellipse 31% 27% at 61% 64%,#fffdfa 0%,#fff2dc 9%,#fbc78f 23%,#e291aec8 44%,#b85c9780 63%,#b85c9700 100%)}
+.etock-foil.green{background:radial-gradient(ellipse 26% 32% at 40% 66%,#fcfffc 0%,#dbfaf6 9%,#8fdfc8e6 25%,#4fa0c4a0 49%,#4fa0c400 99%)}
+.etock-foil.light{mix-blend-mode:screen;background:radial-gradient(ellipse 21% 25% at 61% 40%,#fff 0%,#fffdf9fa 12%,#f4f1ffb0 25%,#e4f0ff52 53%,#dceaff00 99%)}
+.etock-lead{text-align:center;background:#060606;padding:clamp(35px,8vw,104px) var(--gut) 0}
+.etock-frame{position:relative;width:min(100%,810px);margin:auto}
+.etock-art,.etock-kit{display:block;text-decoration:none}
+.etock-frame .cover-speaker{position:static;margin:4px 0 0 auto}
+.etock-cta{display:inline-grid;place-items:center;margin:clamp(12px,2.4vw,27px) 0 0;background:#ff914e;color:#151310;min-height:44px;padding:10px 18px;font:700 clamp(12px,1.05vw,14px)/1.15 var(--body);text-transform:uppercase;text-decoration:none}
+.etock-cta:hover,.etock-cta:focus-visible{background:#ffa263}
+.etock-kit{max-width:760px;margin:clamp(25px,4vw,47px) auto clamp(72px,10vw,128px)}
+.etock-kit img{width:100%;height:auto}
+.etock-previous{width:max-content;max-width:100%;margin:0 auto 20px;min-height:44px;display:grid;place-items:center;font-size:12px;line-height:1.35;letter-spacing:.11em;text-transform:uppercase;text-decoration:none;color:#b5b4b1}
+.etock-previous:hover{color:#fff}.etock-previous svg{width:15px;height:15px}
+#previous-drop{scroll-margin-top:calc(56px + env(safe-area-inset-top,0px))}
+.drop-compact-ticker.etock-top{background:var(--ink)}
+
 </style></head><body>
 
 <!-- ================= ЗАСТАВКА ЗАГРУЗКИ ================= -->
@@ -1511,7 +1533,12 @@ const DROP_FULL_PHOTOS=Object.freeze({
   drop_long_front:{src:"drop-we-are-still-here/long-front-full.jpg",label:"Перед"},
   drop_long_sleeve:{src:"drop-we-are-still-here/long-sleeve-full.jpg",label:"Рукав"}
 });
+IMG.etock_back="etock-catalog-back.webp";
+IMG.etock_front="etock-catalog-front.webp";
+IMG.etock_embroidery="etock-catalog-embroidery.webp";
+const ETOCK_SKU="tahiry-etock-zip-hoodie";
 const PRODUCTS = [
+  {id:ETOCK_SKU, line:"hoodie", name:"Зип-худи ETOCK × TAHIRY", price:7000, sizes:["S","M","L","XL"], photos:["etock_back","etock_front","etock_embroidery"], desc:"Оверсайз зип-худи в коллаборации с ETOCK.\n\nНа спине — шрифты, логотипы и персонажи. В этот раз пистолет у Таири, а горящий бак у Етока. Принт напечатан белой пластизолью методом шелкографии.\n\nСпереди персонаж в капюшоне с ТТ, вышитый белыми и чёрными нитками.\n\n100% хлопок, футер 3-нитка «петелька», 340 г/м².", kind:"tee", color:"#171717", ink:"#eee"},
   {id:"tahiry-we-are-still-here-longsleeve",line:"longsleeve",photos:["drop_long_back","drop_long_front","drop_long_sleeve"],name:"мы всё ещё здесь",price:3900,sizes:["S","M","L","XL","2XL"],
    desc:"лонгслив по мотивам ставшего знаменитым выселенного дома, граффити TAHIRY на нём и пейзажа вокруг.\n\nна груди окно с персонажем в капюшоне, машущим рукой. если приглядеться, его можно заметить и сзади.",
    bullets:["свободный крой без резинок","100% хлопок, 205 г","качественные принты, напечатанные методом шелкографии","фирменная бирка TAHIRY","стикеры в подарок"]},
@@ -1749,11 +1776,25 @@ const app = $("#app");
 function renderHome(){
   const drop=PRODUCTS.find(p=>p.id==="tahiry-we-are-still-here-longsleeve");
   app.innerHTML = `
-  <section class="hero grain" aria-label="TAHIRY">
-    <div class="hero-top drop-compact-ticker">
+    <div class="hero-top drop-compact-ticker etock-top">
       <div class="checker" aria-hidden="true"></div>
       <div class="led" role="img" aria-label="Светодиодное табло: ${LED_TEXT.replace(/\*/g,"").replace(/\s+/g," ").trim()}"><canvas id="led"></canvas></div>
     </div>
+
+    <section class="etock-lead" aria-label="Дроп ETOCK × TAHIRY">
+     <div class="etock-frame">
+       <a class="etock-art" href="#home/item/tahiry-etock-zip-hoodie" data-open="tahiry-etock-zip-hoodie" aria-haspopup="dialog" aria-label="Открыть карточку зип-худи ETOCK × TAHIRY"><div class="etock-ink" aria-hidden="true"><i class="etock-foil cool"></i><i class="etock-foil warm"></i><i class="etock-foil green"></i><i class="etock-foil light"></i></div></a>
+       <button id="etock-speaker" type="button" class="cover-speaker" aria-label="Включить музыку" data-playing="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 5 6 9H3v6h3l5 4V5Z"/><path class="speaker-off" d="m16 9 5 6m0-6-5 6"/><path class="speaker-on" d="M15.5 9.5a3.6 3.6 0 0 1 0 5m2.8-7.7a7.4 7.4 0 0 1 0 10.4"/>
+      </svg>
+    </button><audio id="etock-track" preload="none" loop hidden aria-hidden="true"></audio>
+     </div>
+     <a class="etock-cta" href="#home/item/tahiry-etock-zip-hoodie" data-open="tahiry-etock-zip-hoodie" aria-haspopup="dialog">Забрать дроп зип-худи</a>
+     <a class="etock-kit" href="#home/item/tahiry-etock-zip-hoodie" data-open="tahiry-etock-zip-hoodie" aria-haspopup="dialog"><img src="etock-etock-kit-issue.webp" width="1920" height="1080" alt="Открыть карточку: зип-худи ETOCK × TAHIRY в крафтовой коробке со стикерами"></a>
+     <a class="etock-previous" href="#previous-drop">Предыдущий дроп<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 3v17m-6-6 6 6 6-6"/></svg></a>
+    </section>
+  <section class="hero grain" id="previous-drop" aria-label="Предыдущий дроп">
     <a class="drop-cover" href="#home/item/tahiry-we-are-still-here-longsleeve" data-open="tahiry-we-are-still-here-longsleeve" aria-haspopup="dialog" aria-label="Открыть карточку лонгслива «мы всё ещё здесь»">
       <picture><source media="(max-width:720px)" srcset="drop-we-are-still-here/cover-mobile.jpg"><img src="drop-we-are-still-here/cover-desktop.jpg" alt="Двое в лонгсливах на фоне дома" fetchpriority="high"></picture>
       <div class="drop-layout">
@@ -1815,6 +1856,9 @@ function renderHome(){
   ${panel("tattoo","bg-tat","Тату","Street Tattoo: эскизы, вдохновленные эстетикой улиц, крыш, заборов и заводов в грубых контурах и минималистичности.","Смотреть эскизы")}
 
   ${footer()}`;
+  $(".etock-previous").addEventListener("click", e=>{
+    e.preventDefault(); $("#previous-drop").scrollIntoView({behavior:allowMotion.matches?"smooth":"instant"});
+  });
   startDropScroll($(".drop-sequence"));
   startFire($("#fire"));
 }
@@ -2400,12 +2444,13 @@ function openProduct(p){
   let size = p.sizes.length===1 ? p.sizes[0] : single ? "" : null;
   const m = $("#modal");
   const isReleaseLongsleeve=p.id==="tahiry-we-are-still-here-longsleeve";
-  const canZoom=isReleaseLongsleeve && p.photos?.length;
+  const isEtock=p.id===ETOCK_SKU;
+  const canZoom=(isReleaseLongsleeve||isEtock) && p.photos?.length;
   const heading=`<span class="label">${p.line==="art"?"Искусство"+(p.year?` · ${p.year}`:""):p.line==="obnova"?"Обнова 1/1":p.line==="longsleeve"?"Лонгслив":(MERCH_TABS.find(t=>t.id===p.line)||{label:""}).label}</span>
       <h3>${nbsp(p.name)}</h3>`;
   const action = p.sold ? `<button class="btn" disabled>Продано</button><a class="btn ghost" style="text-align:center;text-decoration:none" href="${CONFIG.tg}" target="_blank" rel="noopener">Спросить о похожей работе</a>`
     : p.held ? `<p class="p-note">Эту вещь сейчас оплачивают. Если оплата не пройдёт, бронь снимется и вещь снова можно будет купить.</p><button class="btn" disabled>Бронь</button>`
-    : p.soon ? `<button class="btn" disabled>Скоро</button>`
+    : p.soon ? `<button class="btn" disabled>${isEtock?"Заказ пока недоступен":"Скоро"}</button>`
     : p.price===null ? `<a class="btn" style="text-align:center;text-decoration:none" href="${CONFIG.tg}" target="_blank" rel="noopener">Узнать цену в Telegram</a>`
     : `<button class="btn" id="addBtn" ${single?"":"disabled"}>${single?"В корзину":"Выбери размер"}</button>`;
   m.innerHTML = `<div class="modal-box" data-product-id="${p.id}" role="dialog" aria-modal="true" aria-label="${p.name}">
@@ -2428,6 +2473,7 @@ function openProduct(p){
       ${p.sizes.length?`<div><div class="label" style="margin-bottom:8px">${p.line==="art"?"Формат":p.line==="kit"?"Размер лонгслива":"Размер"}</div>
         <div class="sizes">${p.sizes.map(s=>outOf(p.id,s)?`<button class="size out" disabled title="нет в наличии">${s}</button>`:`<button class="size" aria-pressed="${single}" data-size="${s}" ${single?"disabled":""}>${s}</button>`).join("")}</div></div>`
         : ["hoodie","collab"].includes(p.line) ? `<p class="size-hint">Размер укажи в комментарии к заказу.</p>` : ""}
+      ${isEtock?`<section class="release-size-guide" aria-label="Размерная сетка"><div class="checker" aria-hidden="true"></div><table><caption>Размерная сетка</caption><colgroup><col><col span="4"></colgroup><thead><tr><th scope="col">Замеры, см</th><th scope="col">S</th><th scope="col">M</th><th scope="col">L</th><th scope="col">XL</th></tr></thead><tbody><tr><th scope="row">Длина изделия</th><td>70</td><td>73</td><td>76</td><td>79</td></tr><tr><th scope="row">Ширина изделия</th><td>67</td><td>70</td><td>73</td><td>76</td></tr><tr><th scope="row">Длина рукава</th><td>57</td><td>57</td><td>58</td><td>59</td></tr></tbody></table><small>Допуск: ±2 см</small></section>`:""}
       ${action}
       ${isReleaseLongsleeve?`<section class="release-size-guide" aria-label="Размерная сетка">
         <div class="checker" aria-hidden="true"></div>
@@ -3122,6 +3168,7 @@ function bindCoverMusic(){
   function level(){
     if(disposed || coverMusicMuted || document.hidden || !cover.isConnected || readRoute().item || overlays.some(el=>!el.hidden)) return 0;
     const rect=cover.getBoundingClientRect();
+    if(rect.top>window.innerHeight*.55)return 0;
     const span=Math.min(rect.height,window.innerHeight);
     const part=span>0?Math.max(0,Math.min(1,(rect.bottom/span-.08)/.92)):0;
     return .62*part*part*(3-2*part);
@@ -3172,8 +3219,57 @@ function bindCoverMusic(){
   };
 }
 
+
+function bindEtockCover(){
+const foils=[...app.querySelectorAll('.etock-foil')];
+const phase=[.2,2.4,4.2,5.25], pace=[1.43,1.81,1.57,2.11];
+let time=0,last=null,frameId=0;
+function drawFoil(t){
+ for(let i=0;i<foils.length;i++){
+   const k=phase[i], u=t*pace[i]+k, v=t*(.87+.22*i)-k;
+   const x=17*Math.sin(u+.57*Math.sin(v*.71))+7*Math.sin(t*(3.03-.19*i)-1.2*k);
+   const y=15*Math.sin(v+.52*Math.sin(u*.73))+8*Math.cos(t*(2.27+.11*i)+k);
+   const sx=1+.22*Math.sin(v*1.53+k), sy=1+.18*Math.cos(u*1.21-k), rot=16*Math.sin(v*.91+k);
+   const strength=.48+.31*Math.pow(.5+.5*Math.sin(t*(1.93+.26*i)+k+.43*Math.cos(v)),1.6);
+   foils[i].style.transform=`translate3d(${x.toFixed(3)}%,${y.toFixed(3)}%,0) rotate(${rot.toFixed(3)}deg) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
+   foils[i].style.opacity=(i===3?.59+.39*strength:strength).toFixed(3);
+ }
+}
+function tick(now){
+ frameId=0;
+ if(document.hidden||!foils[0]?.isConnected||!allowMotion.matches){last=null;return;}
+ if(last!==null)time+=Math.min(.065,(now-last)/1000);
+ last=now;drawFoil(time);frameId=requestAnimationFrame(tick);
+}
+function resumeFoil(){if(!frameId&&!document.hidden&&document.body.dataset.motion==='playing')frameId=requestAnimationFrame(tick);}
+
+ const cover=$("#etock-speaker"), track=$("#etock-track"), frame=app.querySelector(".etock-frame");
+ if(!cover||!track||!frame)return ()=>{};
+ const ac=new AbortController(), {signal}=ac;
+ const modal=$("#modal"), drawer=$("#drawer"), menu=$("#menu");
+ const observer=new MutationObserver(()=>update());
+ [modal,drawer,menu].filter(Boolean).forEach(e=>observer.observe(e,{attributes:true,attributeFilter:["hidden"]}));
+ let muted=false, pending=false, blocked=false;
+ track.src="etock-buttechno-808-intro.mp3";track.volume=.62;
+ function paint(){const on=!track.paused;cover.dataset.playing=String(on);cover.setAttribute("aria-label",on?"Выключить музыку":"Включить музыку");}
+ function update(gesture=false){
+   const b=frame.getBoundingClientRect();
+   if(muted||document.hidden||b.bottom<80||b.top>=window.innerHeight||readRoute().item||[modal,drawer,menu].some(x=>x&&!x.hidden)){track.pause();return;}
+   if(!track.paused||pending||(blocked&&!gesture))return;
+   pending=true;track.play().then(()=>{blocked=false;if(signal.aborted)track.pause();}).catch(()=>{blocked=true;}).finally(()=>{pending=false;paint();});
+ }
+ cover.addEventListener("click",()=>{muted=!track.paused;update(true);},{signal});
+ for(const event of ["playing","pause"])track.addEventListener(event,paint,{signal});
+ document.addEventListener("click",e=>{if(!cover.contains(e.target))update(true);},{signal});
+ document.addEventListener("visibilitychange",()=>{last=null;if(!document.hidden&&!frameId&&allowMotion.matches)frameId=requestAnimationFrame(tick);update();},{signal});
+ for(const event of ["scroll","resize","hashchange"])window.addEventListener(event,()=>update(),{passive:true,signal});
+ drawFoil(0);if(allowMotion.matches)frameId=requestAnimationFrame(tick);update();
+ return ()=>{ac.abort();observer.disconnect();cancelAnimationFrame(frameId);track.pause();};
+}
+
 function startFire(canvas){
   const stopMusic=bindCoverMusic();
+  const stopEtock=bindEtockCover();
   const an=$("#annNow"); if(an) an.onclick=()=>go("obnova");
   const noop={stop(){},burst(){},heat:()=>0};
   let f=noop, led=noop, snd=null, soundOn=false, soundChosen=false;
@@ -3189,7 +3285,7 @@ function startFire(canvas){
   const ensureSound=()=>{ if(!snd && soundOn){ try{ snd=fireSound(()=>f.heat(), CONFIG.fireSound); }catch(e){ console.error(e); } } if(snd){ snd.resume(); snd.setMuted(!soundOn); } };
   btn.onclick=()=>{ soundChosen=true; soundOn=!soundOn; paint(); ensureSound(); };
   paint();
-  stopFire=()=>{ stopMusic(); f.stop(); led.stop(); if(snd) snd.stop(); if(ro) ro.disconnect(); };
+  stopFire=()=>{ stopMusic(); stopEtock(); f.stop(); led.stop(); if(snd) snd.stop(); if(ro) ro.disconnect(); };
   const not=$("#not"); let on=true;
   function onTap(){ f.burst(); if(!soundChosen){soundChosen=true; soundOn=true; paint();} ensureSound(); on=!on; not.classList.toggle("off",!on); }
   canvas.addEventListener("click",onTap);
@@ -3236,6 +3332,10 @@ async function checkShop(){
     const releaseDescription=d.descriptions?.[releaseLong.id];
     if(typeof releaseDescription==="string") releaseLong.descriptionOverride=releaseDescription;
     else delete releaseLong.descriptionOverride;
+    const etock=PRODUCTS.find(p=>p.id===ETOCK_SKU);
+    const etockDescription=d.descriptions?.[ETOCK_SKU];
+    if(typeof etockDescription==="string") etock.descriptionOverride=etockDescription;
+    else delete etock.descriptionOverride;
     // товары, добавленные со страницы заказов
     if(Array.isArray(d.items)){
       for(let i=PRODUCTS.length-1;i>=0;i--) if(PRODUCTS[i].custom) PRODUCTS.splice(i,1);
