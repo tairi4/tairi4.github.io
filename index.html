@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="ru"><head><base href="/"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>TAHIRY</title>
 <meta name="description" content="TAIRI: мерч, искусство, проекты, тату и Мир Таири.">
 <meta name="theme-color" content="#060606">
@@ -814,15 +814,15 @@ mask-image:var(--art);mask-size:100% 100%;mask-repeat:no-repeat;
 <div class="cursor" id="cursor" aria-hidden="true"></div>
 
 <header class="top">
-  <a class="logo" href="#home" data-go="home" aria-label="TAHIRY — на главную"></a>
+  <a class="logo" href="/" data-go="home" aria-label="TAHIRY — на главную"></a>
   <nav aria-label="Разделы">
-    <a href="#world" data-go="world">Мир Таири</a>
-    <a href="#art" data-go="art">Искусство</a>
-    <a href="#obnova" data-go="obnova">Обнова</a>
-    <a href="#merch" data-go="merch">Мерч</a>
-    <a href="#projects" data-go="projects">Проекты</a>
-    <a href="#tattoo" data-go="tattoo">Тату</a>
-    <a href="#events" data-go="events">Мероприятия</a>
+    <a href="/world/" data-go="world">Мир Таири</a>
+    <a href="/art/" data-go="art">Искусство</a>
+    <a href="/obnova/" data-go="obnova">Обнова</a>
+    <a href="/merch/" data-go="merch">Мерч</a>
+    <a href="/projects/" data-go="projects">Проекты</a>
+    <a href="/tattoo/" data-go="tattoo">Тату</a>
+    <a href="/events/" data-go="events">Мероприятия</a>
   </nav>
   <div style="display:flex;gap:18px;align-items:center">
     <button class="cart-btn" id="openCart">Корзина (<span id="cartCount">0</span>)</button>
@@ -832,15 +832,15 @@ mask-image:var(--art);mask-size:100% 100%;mask-repeat:no-repeat;
 
 <div class="sheet" id="menu" hidden>
   <button class="close" id="closeMenu">Закрыть</button>
-  <a href="#home" data-go="home"><img class="lt" src="img/lt_home.webp" alt="Главная" loading="lazy" data-warm></a>
-  <a href="#world" data-go="world"><img class="lt" src="img/lt_world.webp" alt="Мир Таири" loading="lazy" data-warm></a>
-  <a href="#art" data-go="art"><img class="lt" src="img/lt_art.webp" alt="Искусство" loading="lazy" data-warm></a>
-  <a href="#obnova" data-go="obnova"><img class="lt" src="img/lt_obnova_w2.webp" alt="Обнова" loading="lazy" data-warm></a>
-  <a href="#merch" data-go="merch"><img class="lt" src="img/lt_merch.webp" alt="Мерч" loading="lazy" data-warm></a>
-  <a href="#projects" data-go="projects"><img class="lt" src="img/lt_projects.webp" alt="Проекты" loading="lazy" data-warm></a>
-  <a href="#tattoo" data-go="tattoo"><img class="lt" src="img/lt_tattoo.webp" alt="Тату" loading="lazy" data-warm></a>
-  <a href="#events" data-go="events"><img class="lt" src="img/lt_events.webp" alt="Мероприятия" loading="lazy" data-warm></a>
-  <a href="#my" data-go="my" class="menu-my">Мои заказы</a>
+  <a href="/" data-go="home"><img class="lt" src="img/lt_home.webp" alt="Главная" loading="lazy" data-warm></a>
+  <a href="/world/" data-go="world"><img class="lt" src="img/lt_world.webp" alt="Мир Таири" loading="lazy" data-warm></a>
+  <a href="/art/" data-go="art"><img class="lt" src="img/lt_art.webp" alt="Искусство" loading="lazy" data-warm></a>
+  <a href="/obnova/" data-go="obnova"><img class="lt" src="img/lt_obnova_w2.webp" alt="Обнова" loading="lazy" data-warm></a>
+  <a href="/merch/" data-go="merch"><img class="lt" src="img/lt_merch.webp" alt="Мерч" loading="lazy" data-warm></a>
+  <a href="/projects/" data-go="projects"><img class="lt" src="img/lt_projects.webp" alt="Проекты" loading="lazy" data-warm></a>
+  <a href="/tattoo/" data-go="tattoo"><img class="lt" src="img/lt_tattoo.webp" alt="Тату" loading="lazy" data-warm></a>
+  <a href="/events/" data-go="events"><img class="lt" src="img/lt_events.webp" alt="Мероприятия" loading="lazy" data-warm></a>
+  <a href="/my_orders/" data-go="my" class="menu-my">Мои заказы</a>
 </div>
 
 <main id="app"></main>
@@ -1832,19 +1832,19 @@ function renderHome(){
 
     <section class="etock-lead" aria-label="Дроп ETOCK × TAHIRY">
      <div class="etock-frame">
-       <a class="etock-art" href="#home/item/tahiry-etock-zip-hoodie" data-open="tahiry-etock-zip-hoodie" aria-haspopup="dialog" aria-label="Открыть карточку зип-худи ETOCK × TAHIRY"><div class="etock-ink" aria-hidden="true"><i class="etock-foil cool"></i><i class="etock-foil warm"></i><i class="etock-foil green"></i><i class="etock-foil light"></i></div></a>
+       <a class="etock-art" href="/merch/tahiry_x_etock/item/zip_hoodie/" data-open="tahiry-etock-zip-hoodie" aria-haspopup="dialog" aria-label="Открыть карточку зип-худи ETOCK × TAHIRY"><div class="etock-ink" aria-hidden="true"><i class="etock-foil cool"></i><i class="etock-foil warm"></i><i class="etock-foil green"></i><i class="etock-foil light"></i></div></a>
        <button id="etock-speaker" type="button" class="cover-speaker" aria-label="Включить музыку" data-playing="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M11 5 6 9H3v6h3l5 4V5Z"/><path class="speaker-off" d="m16 9 5 6m0-6-5 6"/><path class="speaker-on" d="M15.5 9.5a3.6 3.6 0 0 1 0 5m2.8-7.7a7.4 7.4 0 0 1 0 10.4"/>
       </svg>
     </button><audio id="etock-track" preload="none" loop hidden aria-hidden="true"></audio>
      </div>
-     <a class="etock-cta" href="#home/item/tahiry-etock-zip-hoodie" data-open="tahiry-etock-zip-hoodie" aria-haspopup="dialog">Забрать дроп зип-худи</a>
-     <a class="etock-kit" href="#home/item/tahiry-etock-zip-hoodie" data-open="tahiry-etock-zip-hoodie" aria-haspopup="dialog"><picture><source media="(max-width: 720px)" srcset="etock-kit-portrait-lilac.webp" width="1080" height="1451"><img src="etock-kit-tall.webp" width="1920" height="1280" alt="Открыть карточку: зип-худи ETOCK × TAHIRY в крафтовой коробке со стикерами"></picture></a>
-     <a class="etock-previous" href="#previous-drop">Предыдущий дроп<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 3v17m-6-6 6 6 6-6"/></svg></a>
+     <a class="etock-cta" href="/merch/tahiry_x_etock/item/zip_hoodie/" data-open="tahiry-etock-zip-hoodie" aria-haspopup="dialog">Забрать дроп зип-худи</a>
+     <a class="etock-kit" href="/merch/tahiry_x_etock/item/zip_hoodie/" data-open="tahiry-etock-zip-hoodie" aria-haspopup="dialog"><picture><source media="(max-width: 720px)" srcset="etock-kit-portrait-lilac.webp" width="1080" height="1451"><img src="etock-kit-tall.webp" width="1920" height="1280" alt="Открыть карточку: зип-худи ETOCK × TAHIRY в крафтовой коробке со стикерами"></picture></a>
+     <a class="etock-previous" href="/#previous-drop">Предыдущий дроп<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 3v17m-6-6 6 6 6-6"/></svg></a>
     </section>
   <section class="hero grain" id="previous-drop" aria-label="Предыдущий дроп">
-    <a class="drop-cover" href="#merch/longsleeve" data-go="merch/longsleeve" aria-label="Открыть коллекцию «мы всё ещё здесь»">
+    <a class="drop-cover" href="/merch/we_are_still_here/" data-go="merch/longsleeve" aria-label="Открыть коллекцию «мы всё ещё здесь»">
       <picture><source media="(max-width:720px)" srcset="drop-we-are-still-here/cover-mobile.jpg"><img src="drop-we-are-still-here/cover-desktop.jpg" alt="Двое в лонгсливах на фоне дома" fetchpriority="high"></picture>
       <div class="drop-layout">
         <img class="drop-layer drop-issue" src="drop-we-are-still-here/issue.png" alt="Новый выпуск TAHIRY">
@@ -1867,7 +1867,7 @@ function renderHome(){
   <div class="drop-sticky">
   <section class="drop-range" id="tahiry-drop" aria-label="Лонгслив">
     <div class="drop-pin">
-    <a class="drop-product" href="#home/item/tahiry-we-are-still-here-longsleeve" data-open="tahiry-we-are-still-here-longsleeve" aria-haspopup="dialog">
+    <a class="drop-product" href="/merch/we_are_still_here/item/longsleeve/" data-open="tahiry-we-are-still-here-longsleeve" aria-haspopup="dialog">
       <span class="drop-product-title"><img src="drop-we-are-still-here/drop-long-title.png" alt="Белый лонгслив"></span>
       <span class="drop-shirts"><svg class="drop-shirt-front" viewBox="29 102 303 249" aria-hidden="true"><defs><clipPath id="drop-clip-front"><path d="M149 107 Q168 111 181 110 Q200 110 212 106 C226 113 239 117 248 122 Q255 125 258 135 L327 325 Q328 329 322 331 L291 339 Q288 341 285 334 L262 278 L265 341 Q266 347 262 346 Q184 352 97 346 Q93 347 93 341 L96 279 L73 335 Q72 340 67 338 L35 331 Q31 330 33 324 L101 134 Q105 123 119 120 Z"/></clipPath></defs><image href="drop-we-are-still-here/long-front.jpg" width="360" height="450" clip-path="url(#drop-clip-front)"/></svg><svg class="drop-shirt-back" viewBox="29 102 303 249" aria-hidden="true"><defs><clipPath id="drop-clip-back"><path d="M148 106 C162 106 174 114 194 108 L213 106 C225 112 239 117 248 122 Q255 125 259 137 L327 326 Q327 329 322 330 L290 338 Q287 340 286 333 L263 278 L264 337 Q266 347 261 346 Q187 352 96 346 Q92 347 93 340 L96 278 L73 336 Q72 340 67 339 L35 330 Q31 329 33 325 L101 133 Q105 123 119 120 Z"/></clipPath></defs><image href="drop-we-are-still-here/long-back.jpg" width="360" height="450" clip-path="url(#drop-clip-back)"/></svg></span>
       <span class="drop-product-sub"><span class="drop-product-price">${rub(drop.price)}</span><span class="drop-product-open">Выбрать размер</span></span>
@@ -1962,7 +1962,7 @@ function startDropScroll(section){
 function panel(go, cls, title, sub, cta){
   const art = {obnova:PANEL_ART.obnova, merch:PANEL_ART.merch, art:PANEL_ART.artPhoto, projects:PANEL_ART.projPhoto, world:PANEL_ART.worldPhoto, tattoo:PANEL_ART.tatPhoto}[go];
   const light = cls.includes("light") ? " light" : "";
-  return `<a class="panel${light}" href="#${go}" data-go="${go}">
+  return `<a class="panel${light}" href="${routeHref(go)}" data-go="${go}">
     <div class="bg grain ${cls.replace(" light","")}">${art}</div>
     <div class="cap"><h2>${lt(title)}</h2><div>${sub?`<div class="sub">${sub}</div>`:""}<span class="go">${cta} →</span></div></div>
   </a>`;
@@ -1993,9 +1993,9 @@ function footer(){
     <div class="foot-art" aria-hidden="true">
       <div class="bat"><img class="wing left" src="img/bat_left4.webp" alt="" loading="lazy"><img class="bat-body" src="img/bat_body4.webp" alt="" loading="lazy"><img class="wing right" src="img/bat_right5.webp" alt="" loading="lazy"></div>
     </div>
-    <div class="foot-nav" style="display:flex;gap:20px;flex-wrap:wrap"><a href="#obnova" data-go="obnova">Обнова</a><a href="#merch" data-go="merch">Мерч</a><a href="#art" data-go="art">Искусство</a><a href="#projects" data-go="projects">Проекты</a><a href="#tattoo" data-go="tattoo">Тату</a><a href="#events" data-go="events">Мероприятия</a><a href="#world" data-go="world">Мир Таири</a></div>
+    <div class="foot-nav" style="display:flex;gap:20px;flex-wrap:wrap"><a href="/obnova/" data-go="obnova">Обнова</a><a href="/merch/" data-go="merch">Мерч</a><a href="/art/" data-go="art">Искусство</a><a href="/projects/" data-go="projects">Проекты</a><a href="/tattoo/" data-go="tattoo">Тату</a><a href="/events/" data-go="events">Мероприятия</a><a href="/world/" data-go="world">Мир Таири</a></div>
     <div class="foot-social"><a href="${CONFIG.channel}" target="_blank" rel="noopener"><img class="lt" src="${IMG.lt_tg}" alt="Telegram-канал" loading="lazy"></a><a href="${CONFIG.insta}" target="_blank" rel="noopener"><img class="lt" src="${IMG.lt_insta}" alt="Instagram" loading="lazy"></a><a href="${CONFIG.tg}" target="_blank" rel="noopener"><img class="lt" src="${IMG.lt_write}" alt="Написать @tairi" loading="lazy"></a></div>
-    <div class="foot-contacts"><a href="#my" data-go="my">Мои заказы</a><a href="#privacy" data-go="privacy">Политика обработки персональных данных</a></div>
+    <div class="foot-contacts"><a href="/my_orders/" data-go="my">Мои заказы</a><a href="/privacy/" data-go="privacy">Политика обработки персональных данных</a></div>
   </footer>`;
 }
 
@@ -2036,7 +2036,7 @@ function card(p, page=p.line==="art"?"art":"obnova"){
   const releasePreview=p.line==="longsleeve" && p.releaseLabel;
   const meta = releasePreview ? (p.releaseLabel==="Принт на бумаге"?"принт на дизайнерской бумаге":p.releaseLabel.toLowerCase()) : p.line==="obnova" ? `Один экземпляр, ${/^один размер$/i.test(p.sizes[0]||"")?"один размер":"размер "+p.sizes[0]}` : p.line==="art" ? p.sizes[0]+(p.year?` · ${p.year}`:"") : typeof p.descriptionOverride==="string"?htmlText(p.descriptionOverride.replace(/\s+/g," ").trim()):p.desc;
   const price = p.soon && p.price===null?"":`<span class="price">${p.oldPrice?`<s>${rub(p.oldPrice)}</s> `:""}${p.sold?"продано":p.held?"бронь":p.price?rub(p.price):"по запросу"}</span>`;
-  return `<a class="item${p.sold||p.held?" sold":""}${releasePreview?" release-card":""}" href="#${page}/item/${encodeURIComponent(p.id)}" data-open="${p.id}">
+  return `<a class="item${p.sold||p.held?" sold":""}${releasePreview?" release-card":""}" href="${routeHref(page,p.id)}" data-open="${p.id}">
     <div class="pic${squarePic?" sq":""}">${badge}${pic(p)}</div>
     ${releasePreview?`<div class="release-info"><span class="name">${nbsp(p.name)}</span><span class="meta release-meta">${meta}</span>${price}</div>`:`<div class="row"><span class="name">${nbsp(p.name)}</span>${price}</div><span class="meta">${meta}</span>`}</a>`;
 }
@@ -2049,7 +2049,7 @@ function renderMerch(tab="longsleeve"){
     const rank=p=>{const i=releaseOrder.indexOf(p.id);return i<0?releaseOrder.length:i};
     list.sort((a,b)=>rank(a)-rank(b));
   }
-  const link=t=>`<a class="tab" role="tab" aria-selected="${t.id===tab}" data-tab="${t.id}" data-go="${merchPage(t.id)}" href="#${merchPage(t.id)}">${t.label.toLowerCase()}</a>`;
+  const link=t=>`<a class="tab" role="tab" aria-selected="${t.id===tab}" data-tab="${t.id}" data-go="${merchPage(t.id)}" href="${routeHref(merchPage(t.id))}">${t.label.toLowerCase()}</a>`;
   app.innerHTML = `<section class="view wrap merch-view"><button class="back" data-go="home">← На главную</button>
     <div class="merch-nav" role="tablist" aria-label="Разделы мерча">
       <div class="view-head"><h1>${lt("Мерч")}</h1><div class="merch-all">${link(MERCH_TABS.find(t=>t.id==="all"))}</div></div>
@@ -2124,7 +2124,7 @@ function renderPrivacy(){
       <div><h2>9. Права покупателя</h2><p>Покупатель вправе получить сведения об обработке своих данных, потребовать их уточнения, блокирования или удаления, а также отозвать согласие. Для этого нужно написать в ${TG}. Ответ направляется в течение 10 рабочих дней.</p></div>
       <div><h2>10. Защита данных</h2><p>Данные передаются по защищённому соединению (https). Доступ к заказам есть только у оператора и защищён паролем.</p></div>
       <div><h2>11. Файлы cookie и хранилище браузера</h2><p>Сайт хранит в браузере содержимое корзины, номера оформленных заказов и ключи доступа к ним — для раздела «Мои заказы», а при оплате картой — номер заказа, чтобы показать результат оплаты после возврата со страницы банка. В «Моих заказах» видны состав, сумма и статус заказа, без имени, телефона и адреса. Сервисы веб-аналитики и рекламные счётчики на сайте не используются.</p></div>
-      <div><p><a href="#consent" data-go="consent">Текст согласия на обработку персональных данных</a></p></div>
+      <div><p><a href="/consent/" data-go="consent">Текст согласия на обработку персональных данных</a></p></div>
     </div></section>${footer()}`;
 }
 function renderConsent(){
@@ -2135,7 +2135,7 @@ function renderConsent(){
       <p>Цель обработки: оформление, исполнение и доставка моего заказа, связь со мной по заказу, в том числе в Telegram, рассмотрение моих обращений.</p>
       <p>Согласие распространяется на сбор, запись, систематизацию, хранение, уточнение, использование, передачу службе доставки СДЭК для доставки заказа, удаление и уничтожение данных, с использованием средств автоматизации и без них.</p>
       <p>Согласие действует три года с момента исполнения заказа или до его отзыва. Отозвать согласие можно, написав в ${TG}.</p>
-      <p>Подробнее — в <a href="#privacy" data-go="privacy">политике обработки персональных данных</a>.</p>
+      <p>Подробнее — в <a href="/privacy/" data-go="privacy">политике обработки персональных данных</a>.</p>
     </div></div></section>${footer()}`;
 }
 function renderEvents(){
@@ -2183,7 +2183,10 @@ function showDialog(modal){
 }
 
 /* Лайтбокс: все фото того же раздела страницы листаются стрелками, клавишами и свайпом */
-function zoom(key, el){
+function zoom(key, el, restoring=false){
+  if(Object.hasOwn(MEDIA_ROUTES,key)&&!restoring) writeRoute(MEDIA_ROUTES[key].path,{mediaOrigin:currentPage,mediaScroll:window.scrollY});
+  if(lightboxKeys){document.removeEventListener("keydown",lightboxKeys);lightboxKeys=null;}
+
   const m=$("#modal");
   const scope = (el && el.closest(".lvl, article, .sheet-grid, .tat-intro, section")) || document;
   const keys = [...new Set([...scope.querySelectorAll("[data-zoom]")].map(z=>z.dataset.zoom))];
@@ -2194,6 +2197,7 @@ function zoom(key, el){
     <img id="lbImg" alt=""><video id="lbVid" controls playsinline preload="metadata" hidden></video></div>`;
   showDialog(m);
   const show=n=>{ i=(n+keys.length)%keys.length; const k=keys[i], img=$("#lbImg"), vid=$("#lbVid");
+    if(Object.hasOwn(MEDIA_ROUTES,k)&&readRoute().media!==k) writeRoute(MEDIA_ROUTES[k].path,history.state,true);
     if(isVid(k)){ img.hidden=true; vid.hidden=false; vid.poster=IMG[k+"_s"]||""; vid.innerHTML=`<source src="${IMG[k]}" type="video/mp4">${IMG[k+"_webm"]?`<source src="${IMG[k+"_webm"]}" type="video/webm">`:""}`; vid.load(); vid.muted=false; vid.play().catch(()=>{ vid.muted=true; vid.play().catch(()=>{}); }); }
     else { vid.pause(); vid.hidden=true; vid.innerHTML=""; vid.load(); img.hidden=false;
       // сначала мгновенно показываем уменьшенную копию, крупная подменяет её, когда догрузится
@@ -2205,7 +2209,14 @@ function zoom(key, el){
       // соседние фото грузятся заранее, чтобы листание было без ожидания
       [i+1,i-1].forEach(j=>{ const kk=keys[(j+keys.length)%keys.length]; if(kk && !isVid(kk) && IMG[kk]){ const p=new Image(); p.src=IMG[kk]; } }); } };
   show(i);
-  const close=hideModal;
+  const close=()=>{
+    const r=readRoute();
+    hideModal();
+    if(r.media){
+      if(history.state?.mediaOrigin){history.back();}
+      else writeRoute(r.page,null,true);
+    }
+  };
   const onKey=e=>{ if(m.hidden) return; if(e.key==="Escape") close(); if(many&&e.key==="ArrowRight") show(i+1); if(many&&e.key==="ArrowLeft") show(i-1); };
   lightboxKeys=onKey;
   document.addEventListener("keydown",onKey);
@@ -2237,7 +2248,7 @@ const LEVEL_ORDER = ["above","ground","under"];
 function renderWorld(){
   if(window.__cityObs){ window.__cityObs.disconnect(); }
   const band = k=>{ const [a,b]=CITY_BANDS[k], L=LEVELS[k];
-    return `<a class="band" href="#lvl-${k}" data-jump="${k}" style="top:${a*100}%;height:${(b-a)*100}%">
+    return `<a class="band" href="${routeHref("lvl-"+k)}" data-jump="${k}" style="top:${a*100}%;height:${(b-a)*100}%">
       <span class="band-label"><b>${LT[L.title]?`<img class="lt off" src="${IMG[LT[L.title]]}" alt="${L.title}"><img class="lt on" src="${IMG[LT[L.title]+"_o"]}" alt="">`:L.title}</b><small>${L.note}</small></span></a>`; };
   app.innerHTML = `<section class="view wrap">${head("Мир Таири","Работы художника можно встретить буквально везде: выбери уровень на картине.")}
     <div class="city">
@@ -2252,7 +2263,7 @@ function renderWorld(){
           <h3>${lt(L.title)}</h3>
           <p class="story">${L.story}</p>
           <div class="film">${L.shots.map(frameHTML).join("")}</div>
-          ${n<2?`<a class="descend" href="#lvl-${LEVEL_ORDER[n+1]}" data-jump="${LEVEL_ORDER[n+1]}">Ниже: ${LEVELS[LEVEL_ORDER[n+1]].title.toLowerCase()} ↓</a>`:""}
+          ${n<2?`<a class="descend" href="${routeHref("lvl-"+LEVEL_ORDER[n+1])}" data-jump="${LEVEL_ORDER[n+1]}">Ниже: ${LEVELS[LEVEL_ORDER[n+1]].title.toLowerCase()} ↓</a>`:""}
         </section>`;}).join("")}
       </div>
     </div></section>
@@ -2277,31 +2288,94 @@ function renderWorld(){
    ========================================================= */
 let stopFire = null;
 const allowMotion=matchMedia("(prefers-reduced-motion: no-preference)");
-const ROUTES=["home","obnova","merch","art","projects","world","streets","club","tattoo","events","privacy","consent","my"];
-let currentSection, currentPage, sectionFade, lastHash, cartOnReturn=null, productReturn=null;
+const PATH_SECTION = Object.freeze({home:"",obnova:"obnova",merch:"merch",art:"art",projects:"projects",world:"world",streets:"world",club:"world/club",tattoo:"tattoo",events:"events",privacy:"privacy",consent:"consent",my:"my_orders","tattoo/free":"tattoo/free_sketches","lvl-above":"world/above_ground","lvl-ground":"world/street_level","lvl-under":"world/underground"});
+const PATH_TAB = Object.freeze({longsleeve:"we_are_still_here",etock:"tahiry_x_etock",all:"all",obnova:"obnova",hoodie:"hoodies",caps:"caps",collab:"if_it_x_tahiry",mugs:"mugs",kit:"screen_printing_kit"});
+const FIXED_ITEM_SLUGS = Object.freeze({"tahiry-we-are-still-here-longsleeve":"longsleeve","tahiry-we-are-still-here-tee":"t_shirt","tahiry-we-are-still-here-hoodie":"hoodie","tahiry-we-are-still-here-print":"paper_print","tahiry-etock-zip-hoodie":"zip_hoodie"});
+const FROM_FIXED_SLUGS=Object.fromEntries(Object.entries(FIXED_ITEM_SLUGS).map(([id,s])=>[s,id]));
+const RU_CHARS=Object.fromEntries(Array.from("абвгдеёжзийклмнопрстуфхцчшщъыьэюя").map((c,i)=>[c,"a b v g d e yo zh z i y k l m n o p r s t u f kh ts ch sh shch _ y _ e yu ya".split(" ")[i]]));
+let currentSection,currentPage,sectionFade,lastLocation,cartOnReturn=null,productReturn=null;
 const merchPage=tab=>"merch/"+tab;
-function readRoute(hash=location.hash){
-  const path=hash.slice(1) || "home";
+const routeLocation=()=>location.pathname+location.search+location.hash;
+const validPage=page=>Object.hasOwn(PATH_SECTION,page)||page.startsWith("merch/")&&MERCH_LINES.has(page.slice(6));
+function parseLegacy(path){
   const match=/^(home|obnova|art|merch(?:\/[a-z]+)?)\/item\/([^/]+)$/.exec(path);
+  const page=match?match[1]:path||"home";
+  if(!validPage(page)) return null;
   let item=null;
-  if(match){try{item=decodeURIComponent(match[2]);}catch(e){return {page:match[1],item:null};}}
-  const page=match?match[1]:path;
-  if(page==="tattoo/free" && !item) return {page,item:null};
-  if(ROUTES.includes(page) || (page.startsWith("merch/") && MERCH_LINES.has(page.slice(6))) ||
-      (page.startsWith("lvl-") && LEVEL_ORDER.includes(page.slice(4)))){
-    return {page, item};
-  }
-  return {page:"home",item:null};
+  if(match){try{item=decodeURIComponent(match[2]);}catch{}}
+  return {page,item};
 }
-function writeRoute(path, state=null, replace=false){
-  const hash="#"+path;
-  if(hash!==location.hash){
-    try{
-      if(replace) history.replaceState(state,"",hash);
-      else history.pushState(state,"",hash);
-    }catch(e){if(replace) location.replace(hash); else location.hash=hash;}
+function itemSlug(id){
+  if(Object.hasOwn(FIXED_ITEM_SLUGS,id)) return FIXED_ITEM_SLUGS[id];
+  const title=PRODUCTS.find(p=>p.id===id)?.name||id;
+  const slug=title.toLowerCase().replace(/[а-яё]/g,c=>RU_CHARS[c]).replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"").slice(0,66).replace(/_+$/,"")||"item";
+  return slug+"__"+encodeURIComponent(id);
+}
+function defaultProductPage(id, page){
+  if(id.startsWith("tahiry-we-are-still-here-")) return "merch/longsleeve";
+  const product=PRODUCTS.find(p=>p.id===id);
+  if(id==="tahiry-etock-zip-hoodie") return "merch/etock";
+  if(product?.line==="obnova"||product?.line==="art") return product.line;
+  if(MERCH_LINES.has(product?.line)) return merchPage(product.line);
+  return page==="home"?"merch":page;
+}
+function pagePath(page){
+  if(page.startsWith("merch/")) return "/merch/"+(PATH_TAB[page.slice(6)]||"all")+"/";
+  return PATH_SECTION[page]?"/"+PATH_SECTION[page]+"/":"/";
+}
+const MEDIA_ROUTES={"chtivo_1":{"page":"projects","path":"/projects/mir_supreme/rabota_na_stende_mir_supreme_gorod_v_chyornom_konture_s_zelyonymi__chtivo_1/"},"chtivo_2":{"page":"projects","path":"/projects/mir_supreme/gosti_festivalya_u_stenda_s_rabotoy__chtivo_2/"},"chtivo_3":{"page":"projects","path":"/projects/mir_supreme/stend_mir_supreme_kreslo_barnaya_stoyka_i_rabota__chtivo_3/"},"chtivo_4":{"page":"projects","path":"/projects/mir_supreme/rasskaz_o_rabote_na_stende__chtivo_4/"},"chtivo_5":{"page":"projects","path":"/projects/mir_supreme/rabota_za_stolom_na_stende__chtivo_5/"},"chtivo_6":{"page":"projects","path":"/projects/mir_supreme/gosti_za_stolom_pod_zelyonoy_kryshey_stenda__chtivo_6/"},"mtm_1":{"page":"projects","path":"/projects/muzei_transporta/rospis_vdol_pandusa_i_istoricheskiy_vagon_metro__mtm_1/"},"mtm_2":{"page":"projects","path":"/projects/muzei_transporta/fragment_rospisi_poezd_u_platformy_i_nadpis_i_put__mtm_2/"},"mtm_3":{"page":"projects","path":"/projects/muzei_transporta/fragment_rospisi_zhyoltye_letuchie_myshi_kamery_nad_tonnelem__mtm_3/"},"mtm_4":{"page":"projects","path":"/projects/muzei_transporta/fragment_rospisi_chasy_13_15_kamera_i_svetofor__mtm_4/"},"mtm_5":{"page":"projects","path":"/projects/muzei_transporta/fragment_rospisi_truby_telefon_i_kot__mtm_5/"},"mtm_6":{"page":"projects","path":"/projects/muzei_transporta/fragment_rospisi_mashinist_u_pul_ta__mtm_6/"},"mtm_7":{"page":"projects","path":"/projects/muzei_transporta/fragment_rospisi_prokhodcheskiy_shchit__mtm_7/"},"mtm_8":{"page":"projects","path":"/projects/muzei_transporta/fragment_rospisi_passazhiry_na_platforme__mtm_8/"},"magaly_1":{"page":"projects","path":"/projects/magaly/mural_magaly_vo_vsyu_tortsevuyu_stenu_doma_v_derbente_na_zakate__magaly_1/"},"magaly_2":{"page":"projects","path":"/projects/magaly/mural_magaly_dom_tselikom_vid_sboku__magaly_2/"},"magaly_3":{"page":"projects","path":"/projects/magaly/fragment_murala_bortsy_kot_v_ochkakh_i_goryashchaya_musorka_mezhd__magaly_3/"},"magaly_4":{"page":"projects","path":"/projects/magaly/fragment_murala_chaynik_na_vyveske_i_lyudi_za_stolom__magaly_4/"},"magaly_5":{"page":"projects","path":"/projects/magaly/fragment_murala_mashiny_doma_i_podpis_tahiry__magaly_5/"},"magaly_v":{"page":"projects","path":"/projects/magaly/video_mural_magaly_i_chelovek_na_kryshe__magaly_v/"},"ogorod_1":{"page":"projects","path":"/projects/ogorodnyi_bog/ogorodnyy_bog_noch_yu_svet_iznutri_bochki__ogorod_1/"},"ogorod_2":{"page":"projects","path":"/projects/ogorodnyi_bog/ogorodnyy_bog_v_sadu_za_kustami_gortenzii__ogorod_2/"},"ogorod_3":{"page":"projects","path":"/projects/ogorodnyi_bog/ogorodnyy_bog_skvoz_travu__ogorod_3/"},"ogorod_4":{"page":"projects","path":"/projects/ogorodnyi_bog/ogorodnyy_bog_u_sadovogo_domika__ogorod_4/"},"ogorod_5":{"page":"projects","path":"/projects/ogorodnyi_bog/nochnoy_sad_ogorodnyy_bog_svetitsya_vdali__ogorod_5/"},"ogorod_6":{"page":"projects","path":"/projects/ogorodnyi_bog/ogorodnyy_bog_i_chelovek_v_kapyushone__ogorod_6/"},"tatFree1":{"page":"tattoo","path":"/tattoo/free_sketches/svoboda_dlya_vsekh__tatFree1/"},"tatFree2":{"page":"tattoo","path":"/tattoo/free_sketches/svin_i_na_kryshakh__tatFree2/"},"tatArch1":{"page":"tattoo","path":"/tattoo/archive/stroyka__tatArch1/"},"tatArch2":{"page":"tattoo","path":"/tattoo/archive/tairi_street_tattoo__tatArch2/"},"tatArch3":{"page":"tattoo","path":"/tattoo/archive/tekhnika__tatArch3/"},"tatWork1":{"page":"tattoo","path":"/tattoo/works/kryshi__tatWork1/"},"tatWork2":{"page":"tattoo","path":"/tattoo/works/mashina_v_ogne__tatWork2/"},"tatWork3":{"page":"tattoo","path":"/tattoo/works/film_is_dead__tatWork3/"},"a1":{"page":"lvl-above","path":"/world/above_ground/fasad__a1/"},"a2":{"page":"lvl-above","path":"/world/above_ground/balkon__a2/"},"a3":{"page":"lvl-above","path":"/world/above_ground/krysha__a3/"},"a4":{"page":"lvl-above","path":"/world/above_ground/brandmauer__a4/"},"a5":{"page":"lvl-above","path":"/world/above_ground/krysha__a5/"},"a6":{"page":"lvl-above","path":"/world/above_ground/torets__a6/"},"a7":{"page":"lvl-above","path":"/world/above_ground/krysha__a7/"},"a8":{"page":"lvl-above","path":"/world/above_ground/torets__a8/"},"a9":{"page":"lvl-above","path":"/world/above_ground/flame_still_burns__a9/"},"a10":{"page":"lvl-above","path":"/world/above_ground/mask_raven__a10/"},"a11":{"page":"lvl-above","path":"/world/above_ground/elevator__a11/"},"a12":{"page":"lvl-above","path":"/world/above_ground/tahiry_real_2024__a12/"},"a13":{"page":"lvl-above","path":"/world/above_ground/kozyryok__a13/"},"a14":{"page":"lvl-above","path":"/world/above_ground/pod_yom__a14/"},"g1":{"page":"lvl-ground","path":"/world/street_level/skazhi_tairi__g1/"},"g2":{"page":"lvl-ground","path":"/world/street_level/khayfa_2022__g2/"},"g3":{"page":"lvl-ground","path":"/world/street_level/eternal_halloween__g3/"},"g4":{"page":"lvl-ground","path":"/world/street_level/stavni__g4/"},"g5":{"page":"lvl-ground","path":"/world/street_level/stavni_2022__g5/"},"g6":{"page":"lvl-ground","path":"/world/street_level/the_great_wall__g6/"},"g7":{"page":"lvl-ground","path":"/world/street_level/total_vision__g7/"},"g8":{"page":"lvl-ground","path":"/world/street_level/ulitsa__g8/"},"g9":{"page":"lvl-ground","path":"/world/street_level/don_t_forget__g9/"},"g10":{"page":"lvl-ground","path":"/world/street_level/glaz__g10/"},"g11":{"page":"lvl-ground","path":"/world/street_level/furgon__g11/"},"g12":{"page":"lvl-ground","path":"/world/street_level/elektrichka_2022__g12/"},"g13":{"page":"lvl-ground","path":"/world/street_level/dver__g13/"},"g14":{"page":"lvl-ground","path":"/world/street_level/nochnaya_smena__g14/"},"u1":{"page":"lvl-under","path":"/world/underground/depo__u1/"},"u2":{"page":"lvl-under","path":"/world/underground/vagon__u2/"},"u3":{"page":"lvl-under","path":"/world/underground/vagon__u3/"},"u4":{"page":"lvl-under","path":"/world/underground/tonnel__u4/"},"u5":{"page":"lvl-under","path":"/world/underground/tonnel__u5/"},"u6":{"page":"lvl-under","path":"/world/underground/kollektor__u6/"},"u7":{"page":"lvl-under","path":"/world/underground/tonnel__u7/"},"u8":{"page":"lvl-under","path":"/world/underground/golovnoy_vagon__u8/"},"u9":{"page":"lvl-under","path":"/world/underground/nizhniy_novgorod_2021__u9/"},"u10":{"page":"lvl-under","path":"/world/underground/fire_walk_with_me__u10/"},"u11":{"page":"lvl-under","path":"/world/underground/shakhta__u11/"},"poster":{"page":"events","path":"/events/the_great_wall/poster/"},"wall":{"page":"events","path":"/events/the_great_wall/wall/"}};
+const MEDIA_BY_PATH=Object.fromEntries(Object.entries(MEDIA_ROUTES).map(([key,v])=>[v.path,{page:v.page,item:null,media:key}]));
+function routeHref(page,item=null,media=null){
+  if(media&&Object.hasOwn(MEDIA_ROUTES,media)) return MEDIA_ROUTES[media].path;
+  return item?pagePath(defaultProductPage(item,page))+"item/"+itemSlug(item)+"/":pagePath(page);
+}
+function parsePath(pathname){
+  const mediaPath="/"+pathname.replace(/^\/+|\/+$/g,"")+"/";
+  if(Object.hasOwn(MEDIA_BY_PATH,mediaPath)) return {...MEDIA_BY_PATH[mediaPath]};
+  const path=pathname.replace(/^\/+|\/+$/g,"");
+  const parts=path.split("/");
+  if(parts[0]==="merch"){
+    const isTab=parts[1]&&parts[1]!=="item";
+    const line=isTab?(Object.keys(PATH_TAB).find(k=>PATH_TAB[k]===parts[1])||parts[1]):"";
+    if(isTab&&!MERCH_LINES.has(line)) return null;
+    const page=line?merchPage(line):"merch";
+    const rest=parts.slice(isTab?2:1);
+    if(!rest.length) return {page,item:null};
+    if(rest.length===2&&rest[0]==="item") return parseItem(page,rest[1]);
+    return null;
   }
-  lastHash=location.hash;
+  if((parts[0]==="obnova"||parts[0]==="art"||parts[0]==="home")&&parts.length===3&&parts[1]==="item")
+    return parseItem(parts[0],parts[2]);
+  const page=Object.keys(PATH_SECTION).find(k=>PATH_SECTION[k]===path);
+  return page?{page,item:null}:null;
+}
+function parseItem(page,slug){
+  if(Object.hasOwn(FROM_FIXED_SLUGS,slug)){
+    const item=FROM_FIXED_SLUGS[slug];
+    if(page===defaultProductPage(item,page)) return {page,item};
+  }
+  let item;
+  try{item=decodeURIComponent(slug.includes("__")?slug.slice(slug.lastIndexOf("__")+2):slug);}
+  catch{return null;}
+  return /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}$/.test(item)?{page,item}:null;
+}
+function readRoute(input){
+  if(typeof input==="string"&&input.startsWith("#")) return parseLegacy(input.slice(1))||{page:"home",item:null};
+  const url=input?new URL(input,location.href):location;
+  const legacy=url.hash.startsWith("#")?parseLegacy(url.hash.slice(1)):null;
+  const route=legacy||parsePath(url.pathname)||{page:"home",item:null};
+  const parent=!input&&history.state?.productParent;
+  if(route.item&&parent&&validPage(parent)) route.page=parent;
+  return route;
+}
+function writeRoute(path,state=null,replace=false){
+  const route=path.startsWith("/")?readRoute(path):parseLegacy(path);
+  const url=route?routeHref(route.page,route.item,route.media)+location.search:path;
+  if(url!==routeLocation()){
+    try{if(replace)history.replaceState(state,"",url);else history.pushState(state,"",url);}
+    catch{if(replace)location.replace(url);else location.assign(url);}
+  }
+  lastLocation=routeLocation();
 }
 function go(page, push=true){
   const [section,tab="longsleeve"]=page.split("/");
@@ -2333,16 +2407,25 @@ function go(page, push=true){
   if(typeof syncTop==="function") syncTop();
 }
 function restoreLocation(){
-  if(lastHash===location.hash) return;
+  if(lastLocation===routeLocation()) return;
   myImport(location.hash.slice(1));
-  lastHash=location.hash;
-  const {page,item}=readRoute();
-  const reopenCart=cartOnReturn===page && !item;
+  const {page,item,media}=readRoute();
+  const legacy=location.hash&&parseLegacy(location.hash.slice(1));
+  const currentPath=parsePath(location.pathname);
+  if(legacy||(currentPath && !location.hash && routeHref(page,item,media)!==location.pathname && !history.state?.productParent)){
+    try{history.replaceState(history.state,"",routeHref(page,item,media)+location.search);}catch{}
+  }
+  lastLocation=routeLocation();
+  const reopenCart=cartOnReturn===page && !item && !media;
   cartOnReturn=null;
   if(page!==currentPage) go(page,false);
   else { $("#menu").hidden=true; closeCart(); }
   if(item) syncProduct(item);
-  else hideModal();
+  else if(media){
+    const target=[...app.querySelectorAll("[data-zoom]")].find(el=>el.dataset.zoom===media);
+    if(target){hideModal();target.scrollIntoView({block:"center",behavior:"instant"});zoom(media,target,true);}
+    else hideModal();
+  } else hideModal();
   if(productReturn){
     const {id,scroll}=productReturn; productReturn=null;
     window.scrollTo({top:scroll,left:0,behavior:"instant"});
@@ -2358,7 +2441,7 @@ document.addEventListener("click", e=>{
   const z = e.target.closest("[data-zoom]");
   if(z){ zoom(z.dataset.zoom, z); return; }
   const o = e.target.closest("[data-open]");
-  if(o){ e.preventDefault(); writeRoute(o.hash.slice(1),{productParent:currentPage,productScroll:window.scrollY}); syncProduct(o.dataset.open); }
+  if(o){ e.preventDefault(); writeRoute(o.getAttribute("href"),{productParent:currentPage,productScroll:window.scrollY}); syncProduct(o.dataset.open); }
 });
 
 /* =========================================================
@@ -2711,24 +2794,24 @@ function cartProductHref(p){
   const page=p.line==="art"?"art":p.line==="obnova"?"obnova"
     :p.line==="longsleeve"&&currentPage==="home"?"home"
     :MERCH_LINES.has(p.line)?merchPage(p.line):"merch";
-  return `#${page}/item/${encodeURIComponent(p.id)}`;
+  return routeHref(page,p.id);
 }
 function openCartProduct(e, link){
   if(e.defaultPrevented || !plainClick(e)) return;
-  const {page,item}=readRoute(link.hash);
+  const {page,item}=readRoute(link.getAttribute("href"));
   if(!item) return;
   e.preventDefault();
   const origin=currentPage, scroll=window.scrollY, fromProduct=Boolean(readRoute().item);
   closeCart();
   if(page!==currentPage) go(page,false);
-  writeRoute(link.hash.slice(1),{productParent:page,productScroll:scroll,cartOrigin:fromProduct?null:origin});
+  writeRoute(link.getAttribute("href"),{productParent:page,productScroll:scroll,cartOrigin:fromProduct?null:origin});
   syncProduct(item);
 }
 function drawCart(){
   const d=$("#drawer");
   if(!cart.length) promo=null;
   d.innerHTML = `<header><h3>Корзина</h3><button class="btn ghost" id="closeCart" style="padding:8px 12px">Закрыть</button></header>
-    <div class="body">${myList().length?`<a href="#my" data-go="my" class="my-link">Мои заказы →</a>`:""}${cart.length?cart.map((l,i)=>{const p=PRODUCTS.find(x=>x.id===l.id);return `
+    <div class="body">${myList().length?`<a href="/my_orders/" data-go="my" class="my-link">Мои заказы →</a>`:""}${cart.length?cart.map((l,i)=>{const p=PRODUCTS.find(x=>x.id===l.id);return `
       <div class="line cart-product-line"><div class="th" aria-hidden="true">${pic(p)}</div>
         <div><a class="n cart-product-link" href="${cartProductHref(p)}">${htmlText(nbsp(productCartName(p)))}</a><div class="s">${l.size?`${p.prices?"Комплектация":p.line==="art"?"Формат":p.line==="kit"?"Размер лонгслива":"Размер"}: ${l.size}`:["hoodie","collab"].includes(p.line)?"Размер — в комментарии к заказу":""}${p.line==="obnova"?", 1/1":""}</div>
           ${p.line==="obnova"?"":`<div class="qty"><button data-dec="${i}" aria-label="Меньше">−</button><span>${l.qty}</span><button data-inc="${i}" aria-label="Больше">+</button></div>`}
@@ -2777,7 +2860,7 @@ function drawCheckout(){
     <div class="vpn-warn" id="vpnWarn" hidden>Похоже, у тебя включён VPN или ты за границей: страница оплаты Т-Банка так не откроется. Выключи VPN и обнови страницу — или выбери оплату переводом.</div>
     <div class="field"><label for="oComment">Комментарий</label><textarea id="oComment" placeholder="Например: размер футболки или цвет вышивки на кепке"></textarea></div>
     <div class="totals" id="oTotals"></div>
-    <label class="consent" id="oConsentField" ${API_ON?"":"hidden"}><input type="checkbox" id="oConsent"><span>Даю <a href="#consent" data-go="consent" class="pdLink">согласие на обработку персональных данных</a> для оформления и доставки заказа</span></label>
+    <label class="consent" id="oConsentField" ${API_ON?"":"hidden"}><input type="checkbox" id="oConsent"><span>Даю <a href="/consent/" data-go="consent" class="pdLink">согласие на обработку персональных данных</a> для оформления и доставки заказа</span></label>
     <button class="btn" type="submit">Оформить заказ</button>
     <div class="msg" id="orderMsg" role="status"></div>
   </form></div>`;
@@ -3496,7 +3579,7 @@ async function submitOrder(f, resetPromo){
     }
     if(r.status===502 && d.orderId){
       btn.disabled=false; msg.className="msg err";
-      msg.innerHTML=`Банк не создал платёж. Заказ ${d.orderId} сохранён в <a href="#my" data-go="my">«Моих заказах»</a> — оттуда можно оплатить чуть позже. Или выбери перевод.`;
+      msg.innerHTML=`Банк не создал платёж. Заказ ${d.orderId} сохранён в <a href="/my_orders/" data-go="my">«Моих заказах»</a> — оттуда можно оплатить чуть позже. Или выбери перевод.`;
       return;
     }
     if(!r.ok) throw new Error(d.error||"Ошибка");
@@ -3517,7 +3600,8 @@ function checkPayReturn(){
   const q=new URLSearchParams(location.search), paid=q.get("paid"), fail=q.get("payfail");
   if(!paid && !fail) return;
   let pend=null; try{ pend=JSON.parse(localStorage.getItem("tairi-pending")||"null"); }catch(e){}
-  try{ history.replaceState(null,"",location.pathname+(location.hash||"#home")); }catch(e){}
+  q.delete("paid");q.delete("payfail");
+  try{ history.replaceState(null,"",location.pathname+(q.size?"?"+q.toString():"")+location.hash); lastLocation=routeLocation(); }catch(e){}
   if(paid){
     cart=[];promo=null;saveCart();
     try{ localStorage.removeItem("tairi-pending"); }catch(e){}
@@ -3579,13 +3663,13 @@ function myList(){
 function mySave(a){ try{ localStorage.setItem(MY_KEY, JSON.stringify(a.slice(0,20))); }catch(e){} }
 function myAdd(id,k){ if(!id||!k) return; const a=myList().filter(x=>x.id!==id); a.unshift({id,k,t:Date.now()}); mySave(a); }
 function myGet(id){ return myList().find(x=>x.id===id); }
-function myLink(id){ const it=myGet(id); return it ? `${location.origin}${location.pathname}#my/${it.id}/${it.k}` : ""; }
+function myLink(id){ const it=myGet(id); return it ? `${location.origin}/#my/${it.id}/${it.k}` : ""; }
 /* Личная ссылка вида tahiry.world/#my/T-AB12CD/ключ: добавляет заказ в «Мои заказы» на этом устройстве */
 function myImport(h){
   const m=/^my\/(T-[A-Z0-9]{4,12})\/([a-f0-9]{16})$/.exec(h||"");
   if(!m) return false;
   if(!myGet(m[1])) myAdd(m[1],m[2]);
-  try{ history.replaceState(null,"","#my"); }catch(e){}
+  try{ history.replaceState(null,"",routeHref("my")+location.search); }catch(e){}
   return true;
 }
 const MY_ST={new:"Принят", unpaid:"Не оплачен", paid:"Оплачен", shipped:"Отправлен", cancelled:"Отменён"};
@@ -3686,7 +3770,7 @@ async function findOrder(e){
 function showPayBar(){
   let p=null; try{ p=JSON.parse(localStorage.getItem("tairi-pending")||"null"); }catch(e){}
   if(!p || !p.api || !p.at || Date.now()-p.at>30*60000 || !myGet(p.num)) return;
-  if((location.hash||"").startsWith("#my")) return;
+  if(readRoute().page==="my") return;
   const bar=document.createElement("div"); bar.className="paybar"; bar.id="paybar";
   bar.innerHTML=`<span>Заказ ${p.num} ждёт оплаты</span><button class="btn" data-go="my">Оплатить</button><button class="x" aria-label="Скрыть">×</button>`;
   bar.querySelector(".x").onclick=()=>{ try{ localStorage.removeItem("tairi-pending"); }catch(e){} bar.remove(); };
@@ -3856,7 +3940,7 @@ addEventListener("hashchange",restoreLocation);
 checkPayReturn();
 if(!SHOP_AT) checkShop();
 showPayBar();
-document.addEventListener("visibilitychange",()=>{ refreshShop(); if(document.visibilityState==="visible" && (location.hash||"")==="#my" && $("#myList")) loadMy(); });
+document.addEventListener("visibilitychange",()=>{ refreshShop(); if(document.visibilityState==="visible" && readRoute().page==="my" && $("#myList")) loadMy(); });
 setInterval(()=>{ if(["obnova","merch","art"].includes(currentSection)) refreshShop(); },30000);
 gateLoader();
 </script>
