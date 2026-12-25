@@ -662,16 +662,16 @@ footer.wrap > *{width:100%;max-width:1600px;margin-inline:auto}
 .merch-view .view-head h1 img.lt{height:clamp(36px,6.6vw,65px);margin:0}
 .merch-view .view-head p:empty{display:none}
 .merch-nav{margin-bottom:20px}
-.merch-nav .merch-tabs{display:flex;flex-wrap:wrap;gap:6px;overflow:visible;margin:0;padding:0}
-.merch-nav .tab{padding:7px 12px;font-size:12px;letter-spacing:0;text-transform:none}
-.merch-all{margin-top:8px;display:flex}
+.merch-nav .merch-tabs{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;margin-inline:calc(var(--gut)*-1);padding-inline:var(--gut);padding-block:2px;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.merch-nav .tab{padding:8px 13px;font-size:12px;letter-spacing:0;text-transform:lowercase;flex:none;white-space:nowrap}
+.merch-all{margin-top:7px;display:flex;justify-content:center}
 .merch-all .tab{border-radius:3px;border-color:var(--flame);color:var(--flame)}
 .merch-all .tab[aria-selected="true"]{background:var(--flame);color:var(--ink)}
 .item .meta.release-meta{font-size:15px;line-height:1.3;color:var(--bone);-webkit-line-clamp:unset;display:block}
 @media(max-width:760px){
  .merch-view{padding-top:calc(env(safe-area-inset-top,0px) + 77px)}
  .merch-view .view-head h1 img.lt{height:38px}
- .merch-nav .tab{padding:6px 9px;font-size:11.5px}
+ .merch-nav .tab{padding:7px 12px;font-size:12px}
  .merch-nav{margin-bottom:15px}
  .item .meta.release-meta{font-size:14px}
 }
@@ -1562,12 +1562,12 @@ const DROP_FULL_PHOTOS=Object.freeze({
 IMG.etock_back="etock-catalog-back.webp";
 IMG.etock_front="etock-catalog-front.webp";
 IMG.etock_embroidery="etock-catalog-embroidery.webp";
-IMG.still_tee_back="still_tee_back.webp"; IMG.still_tee_back_s="still_tee_back_s.webp";
-IMG.still_tee_front="still_tee_front.webp"; IMG.still_tee_front_s="still_tee_front_s.webp";
+IMG.still_tee_back="still_tee_back_v3.webp"; IMG.still_tee_back_s="still_tee_back_v3_s.webp";
+IMG.still_tee_front="still_tee_front_v3.webp"; IMG.still_tee_front_s="still_tee_front_v3_s.webp";
 IMG.still_hood_back="still_hood_back_v2.webp"; IMG.still_hood_back_s="still_hood_back_v2_s.webp";
-IMG.still_hood_front="still_hood_front_v2.webp"; IMG.still_hood_front_s="still_hood_front_v2_s.webp";
-IMG.still_frame="still_frame.webp"; IMG.still_frame_s="still_frame_s.webp";
-IMG.still_paper="still_paper_v2.webp"; IMG.still_paper_s="still_paper_v2_s.webp";
+IMG.still_hood_front="still_hood_front_v3.webp"; IMG.still_hood_front_s="still_hood_front_v3_s.webp";
+IMG.still_frame="still_frame_v3.webp"; IMG.still_frame_s="still_frame_v3_s.webp";
+IMG.still_paper="still_paper_v3.webp"; IMG.still_paper_s="still_paper_v3_s.webp";
 const ETOCK_SKU="tahiry-etock-zip-hoodie";
 const PRODUCTS = [
   {id:ETOCK_SKU, line:"etock", name:"зип худи", price:7000, sizes:["S","M","L","XL"], photos:["etock_back","etock_front","etock_embroidery"], desc:"Оверсайз зип-худи в коллаборации с ETOCK.\n\nНа спине — шрифты, логотипы и персонажи. В этот раз пистолет у Таири, а горящий бак у Етока. Принт напечатан белой пластизолью методом шелкографии.\n\nСпереди персонаж в капюшоне с ТТ, вышитый белыми и чёрными нитками.\n\n100% хлопок, футер 3-нитка «петелька», 340 г/м².", kind:"tee", color:"#171717", ink:"#eee"},
@@ -2032,7 +2032,7 @@ function renderMerch(tab="longsleeve"){
   const T = MERCH_TABS.find(t=>t.id===tab) || MERCH_TABS[0]; tab = T.id;
   const list = PRODUCTS.filter(p=>tab==="all" ? MERCH_LINES.has(p.line) : p.line===tab).map(shopState).filter(Boolean);
   if(tab==="all") list.sort((a,b)=>Number(b.line==="longsleeve")-Number(a.line==="longsleeve"));
-  const link=t=>`<a class="tab" role="tab" aria-selected="${t.id===tab}" data-tab="${t.id}" data-go="${merchPage(t.id)}" href="#${merchPage(t.id)}">${t.label}</a>`;
+  const link=t=>`<a class="tab" role="tab" aria-selected="${t.id===tab}" data-tab="${t.id}" data-go="${merchPage(t.id)}" href="#${merchPage(t.id)}">${t.label.toLowerCase()}</a>`;
   app.innerHTML = `<section class="view wrap merch-view">${head("Мерч","")}
     <div class="merch-nav" role="tablist" aria-label="Разделы мерча">
       <div class="tabs merch-tabs">${MERCH_TABS.filter(t=>t.id!=="all").map(link).join("")}</div>
@@ -2308,6 +2308,8 @@ function go(page, push=true){
   if(switchTab){
     app.querySelector(".grid")?.classList.add("content-enter");
     if(tabFocused) app.querySelector('[aria-selected="true"]')?.focus({preventScroll:true});
+    const selectedTab=app.querySelector(".merch-tabs [aria-selected=true]");
+    if(selectedTab) selectedTab.scrollIntoView({block:"nearest",inline:"nearest",behavior:"instant"});
   }else if(page==="tattoo/free") $("#free")?.scrollIntoView();
   else if(worldAnchor && document.getElementById(page)) document.getElementById(page).scrollIntoView();
   else window.scrollTo({top:0,left:0,behavior:"instant"});
