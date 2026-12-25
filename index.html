@@ -654,6 +654,27 @@ footer.wrap > *{width:100%;max-width:1600px;margin-inline:auto}
 @keyframes ldNod{0%,100%{transform:translateY(0)}35%{transform:translateY(3.2%)}}   /* кивок на каждую долю, 120 ударов в минуту */
 @keyframes ldSafe{to{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion:reduce){.ld-dj,.ld-bob,.ld-disc,.ld-head{animation:none}}
+
+/* Compact merch header and readable collection labels */
+.merch-view .back{margin:0 0 8px;padding:4px 0}
+.merch-view .view-head{display:block;padding-bottom:12px;margin-bottom:12px}
+.merch-view .view-head h1{margin:0;text-align:left;font-size:clamp(34px,5vw,62px)}
+.merch-view .view-head h1 img.lt{height:clamp(36px,6.6vw,65px);margin:0}
+.merch-view .view-head p:empty{display:none}
+.merch-nav{margin-bottom:20px}
+.merch-nav .merch-tabs{display:flex;flex-wrap:wrap;gap:6px;overflow:visible;margin:0;padding:0}
+.merch-nav .tab{padding:7px 12px;font-size:12px;letter-spacing:0;text-transform:none}
+.merch-all{margin-top:8px;display:flex}
+.merch-all .tab{border-radius:3px;border-color:var(--flame);color:var(--flame)}
+.merch-all .tab[aria-selected="true"]{background:var(--flame);color:var(--ink)}
+.item .meta.release-meta{font-size:15px;line-height:1.3;color:var(--bone);-webkit-line-clamp:unset;display:block}
+@media(max-width:760px){
+ .merch-view{padding-top:calc(env(safe-area-inset-top,0px) + 77px)}
+ .merch-view .view-head h1 img.lt{height:38px}
+ .merch-nav .tab{padding:6px 9px;font-size:11.5px}
+ .merch-nav{margin-bottom:15px}
+ .item .meta.release-meta{font-size:14px}
+}
 </style>
 <noscript><style>.loader{display:none}</style></noscript>
 <style>
@@ -1543,19 +1564,19 @@ IMG.etock_front="etock-catalog-front.webp";
 IMG.etock_embroidery="etock-catalog-embroidery.webp";
 IMG.still_tee_back="still_tee_back.webp"; IMG.still_tee_back_s="still_tee_back_s.webp";
 IMG.still_tee_front="still_tee_front.webp"; IMG.still_tee_front_s="still_tee_front_s.webp";
-IMG.still_hood_back="still_hood_back.webp"; IMG.still_hood_back_s="still_hood_back_s.webp";
-IMG.still_hood_front="still_hood_front.webp"; IMG.still_hood_front_s="still_hood_front_s.webp";
+IMG.still_hood_back="still_hood_back_v2.webp"; IMG.still_hood_back_s="still_hood_back_v2_s.webp";
+IMG.still_hood_front="still_hood_front_v2.webp"; IMG.still_hood_front_s="still_hood_front_v2_s.webp";
 IMG.still_frame="still_frame.webp"; IMG.still_frame_s="still_frame_s.webp";
-IMG.still_paper="still_paper.webp"; IMG.still_paper_s="still_paper_s.webp";
+IMG.still_paper="still_paper_v2.webp"; IMG.still_paper_s="still_paper_v2_s.webp";
 const ETOCK_SKU="tahiry-etock-zip-hoodie";
 const PRODUCTS = [
   {id:ETOCK_SKU, line:"etock", name:"зип худи", price:7000, sizes:["S","M","L","XL"], photos:["etock_back","etock_front","etock_embroidery"], desc:"Оверсайз зип-худи в коллаборации с ETOCK.\n\nНа спине — шрифты, логотипы и персонажи. В этот раз пистолет у Таири, а горящий бак у Етока. Принт напечатан белой пластизолью методом шелкографии.\n\nСпереди персонаж в капюшоне с ТТ, вышитый белыми и чёрными нитками.\n\n100% хлопок, футер 3-нитка «петелька», 340 г/м².", kind:"tee", color:"#171717", ink:"#eee"},
   {id:"tahiry-we-are-still-here-longsleeve",line:"longsleeve",photos:["drop_long_back","drop_long_front","drop_long_sleeve"],name:"мы всё ещё здесь",price:4500,releaseLabel:"Лонгслив",sizes:["S","M","L","XL","2XL"],
    desc:"лонгслив по мотивам ставшего знаменитым выселенного дома, граффити TAHIRY на нём и пейзажа вокруг.\n\nна груди окно с персонажем в капюшоне, машущим рукой. если приглядеться, его можно заметить и сзади.",
    bullets:["свободный крой без резинок","100% хлопок, 205 г","качественные принты, напечатанные методом шелкографии","фирменная бирка TAHIRY","стикеры в подарок"]},
-  {"id":"tahiry-we-are-still-here-tee","line":"longsleeve","releaseLabel":"Футболка","name":"мы всё ещё здесь","price":3900,"sizes":["XS","S","M","L","XL","XXL"],"photos":["still_tee_back","still_tee_front"],"desc":"футболка по мотивам ставшего знаменитым выселенного дома, граффити TAHIRY на нём и пейзажа вокруг.\n\nна груди окно с персонажем в капюшоне, машущим рукой. если приглядеться, его можно заметить и сзади.","bullets":["свободный крой","100% хлопок, 280 г","качественные принты, напечатанные методом шелкографии","фирменная бирка TAHIRY","стикеры в подарок"],"after":"срок отгрузки - до 3-х рабочих дней. если вам нужно срочно - укажите об этом в комментарии","chart":[[67,70,73,76,79,82],[58,60,62,64,66,68],[24,25,25.5,26,27,28]]},
+  {"id":"tahiry-we-are-still-here-tee","line":"longsleeve","releaseLabel":"Футболка","name":"мы всё ещё здесь","price":3900,"sizes":["XS","S","M","L","XL","XXL"],"photos":["still_tee_back","still_tee_front"],"desc":"футболка по мотивам ставшего знаменитым выселенного дома, граффити TAHIRY на нём и пейзажа вокруг.\n\nна груди окно с персонажем в капюшоне, машущим рукой. если приглядеться, его можно заметить и сзади.","bullets":["свободный крой","плотный 100% хлопок, 280 г","качественные принты, напечатанные методом шелкографии","фирменная бирка TAHIRY","стикеры в подарок"],"after":"срок отгрузки - до 3-х рабочих дней. если вам нужно срочно - укажите об этом в комментарии","chart":[[67,70,73,76,79,82],[58,60,62,64,66,68],[24,25,25.5,26,27,28]]},
   {"id":"tahiry-we-are-still-here-hoodie","line":"longsleeve","releaseLabel":"Худи","name":"мы всё ещё здесь","price":5900,"sizes":["S","M","L","XL"],"photos":["still_hood_back","still_hood_front"],"desc":"худи по мотивам ставшего знаменитым выселенного дома, граффити TAHIRY на нём и пейзажа вокруг.\n\nна груди окно с персонажем в капюшоне, машущим рукой. если приглядеться, его можно заметить и сзади.","bullets":["цвет серый меланж","свободный крой","100% хлопок-петелька, без начёса, плотностью 340 г","качественные принты, напечатанные методом шелкографии","стикеры в подарок"],"after":"срок отгрузки - до 3-х рабочих дней. если вам нужно срочно - укажите об этом в комментарии","chart":[[65,68,71,74],[59,62,65,67],[56,57,58,60]]},
-  {"id":"tahiry-we-are-still-here-print","line":"longsleeve","releaseLabel":"Принт на бумаге","name":"мы всё ещё здесь","price":3900,"sizes":["Без рамки","Рамка Inspire 40×50","Рамка Inspire 50×70"],"prices":{"Без рамки":3900,"Рамка Inspire 40×50":5400,"Рамка Inspire 50×70":5900},"photos":["still_paper","still_frame"],"desc":"принт на дизайнерской бумаге по мотивам ставшего знаменитым выселенного дома, граффити TAHIRY на нём и пейзажа вокруг.","bullets":["плотность бумаги 250 грамм","принт - шелкография, сольвентная краска"],"after":"поставляется в тубусе, без рамки. рамку Inspire можно добавить отдельно."},
+  {"id":"tahiry-we-are-still-here-print","line":"longsleeve","releaseLabel":"Принт на бумаге","name":"мы всё ещё здесь","price":3900,"sizes":["Без рамки","Рамка Inspire 40×50","Рамка Inspire 50×70"],"prices":{"Без рамки":3900,"Рамка Inspire 40×50":5400,"Рамка Inspire 50×70":5900},"photos":["still_frame","still_paper"],"desc":"принт на дизайнерской бумаге по мотивам ставшего знаменитым выселенного дома, граффити TAHIRY на нём и пейзажа вокруг.","bullets":["плотность бумаги 250 грамм","принт - шелкография, сольвентная краска"],"after":"поставляется в тубусе, без рамки. рамку Inspire можно добавить отдельно."},
   /* Обнова 1/1: photos — фото по порядку, первое идёт на карточку.
      Новая партия (24 вещи) — сверху, в том порядке, в каком присланы; ниже — вещи прошлых частей */
   {id:"o9", line:"obnova", photos:["ob_steinbach_1","ob_steinbach_2","ob_steinbach_3"], name:"кастомизированный свитшот «steinbachgruppe»", price:4500, sizes:["L"],
@@ -1661,9 +1682,9 @@ PRODUCTS.forEach(p=>{ if(p.photos) p.photos=p.photos.filter(k=>IMG[k]||IMG[k+"_s
 /* Раздел «Обнова» — вещи line:"obnova" */
 const OBNOVA_TEXT = "ОБНОВА — рубрика, в которой Таири даёт старой одежде новую жизнь с помощью кастомизации: шелкография, машинная вышивка и другие способы. Каждая вещь в одном экземпляре.";
 const MERCH_TABS = [
-  {id:"all",    label:"Все товары", note:""},
-  {id:"etock", label:"tahiry x etock", note:""},
   {id:"longsleeve", label:"Мы всё ещё здесь", note:""},
+  {id:"etock", label:"tahiry x etock", note:""},
+  {id:"all", label:"Все товары", note:""},
   {id:"obnova", label:"Обнова 1/1", note:OBNOVA_TEXT},   // те же вещи, что в разделе «Обнова»
   {id:"hoodie", label:"Худи-балахоны", note:"Лимитированные балахоны."},
   {id:"caps",   label:"Кепки", note:"Кепки с вышивкой."},
@@ -1999,19 +2020,23 @@ function editedDescription(text){
 function card(p, page=p.line==="art"?"art":"obnova"){
   const squarePic = p.line!=="obnova" && p.line!=="longsleeve" && (p.photo || p.fill || MERCH_LINES.has(p.line));
   const badge = p.sold ? `<span class="badge dim">продано</span>` : p.held ? `<span class="badge">бронь</span>` : p.line==="obnova" ? `<span class="badge">1/1</span>` : p.soon ? `<span class="badge dim">скоро</span>` : p.oldPrice ? `<span class="badge">−${Math.round((1-p.price/p.oldPrice)*100)}%</span>` : p.fresh ? `<span class="badge dim">новое</span>` : p.limited ? `<span class="badge dim">лимит</span>` : "";
-  const meta = p.line==="obnova" ? `Один экземпляр, ${/^один размер$/i.test(p.sizes[0]||"")?"один размер":"размер "+p.sizes[0]}` : p.line==="art" ? p.sizes[0]+(p.year?` · ${p.year}`:"") : typeof p.descriptionOverride==="string"?htmlText(p.descriptionOverride.replace(/\s+/g," ").trim()):p.desc;
+  const releasePreview=p.line==="longsleeve" && p.releaseLabel;
+  const meta = releasePreview ? (p.releaseLabel==="Принт на бумаге"?"принт на дизайнерской бумаге":p.releaseLabel.toLowerCase()) : p.line==="obnova" ? `Один экземпляр, ${/^один размер$/i.test(p.sizes[0]||"")?"один размер":"размер "+p.sizes[0]}` : p.line==="art" ? p.sizes[0]+(p.year?` · ${p.year}`:"") : typeof p.descriptionOverride==="string"?htmlText(p.descriptionOverride.replace(/\s+/g," ").trim()):p.desc;
   return `<a class="item${p.sold||p.held?" sold":""}" href="#${page}/item/${encodeURIComponent(p.id)}" data-open="${p.id}">
     <div class="pic${squarePic?" sq":""}">${badge}${pic(p)}</div>
     <div class="row"><span class="name">${nbsp(p.name)}</span>${p.soon && p.price===null?"":`<span class="price">${p.oldPrice?`<s>${rub(p.oldPrice)}</s> `:""}${p.sold?"продано":p.held?"бронь":p.price?rub(p.price):"по запросу"}</span>`}</div>
-    <span class="meta">${meta}</span></a>`;
+    <span class="meta${releasePreview?" release-meta":""}">${meta}</span></a>`;
 }
 
-function renderMerch(tab="all"){
+function renderMerch(tab="longsleeve"){
   const T = MERCH_TABS.find(t=>t.id===tab) || MERCH_TABS[0]; tab = T.id;
   const list = PRODUCTS.filter(p=>tab==="all" ? MERCH_LINES.has(p.line) : p.line===tab).map(shopState).filter(Boolean);
-  app.innerHTML = `<section class="view wrap">${head("Мерч","Одежда и другие вещи с авторской графикой Таири — от небольших тиражей до изделий в одном экземпляре.")}
-    <div class="tabs" role="tablist">
-      ${MERCH_TABS.map(t=>`<a class="tab" role="tab" aria-selected="${t.id===tab}" data-tab="${t.id}" data-go="${merchPage(t.id)}" href="#${merchPage(t.id)}">${t.label}</a>`).join("")}
+  if(tab==="all") list.sort((a,b)=>Number(b.line==="longsleeve")-Number(a.line==="longsleeve"));
+  const link=t=>`<a class="tab" role="tab" aria-selected="${t.id===tab}" data-tab="${t.id}" data-go="${merchPage(t.id)}" href="#${merchPage(t.id)}">${t.label}</a>`;
+  app.innerHTML = `<section class="view wrap merch-view">${head("Мерч","")}
+    <div class="merch-nav" role="tablist" aria-label="Разделы мерча">
+      <div class="tabs merch-tabs">${MERCH_TABS.filter(t=>t.id!=="all").map(link).join("")}</div>
+      <div class="merch-all">${link(MERCH_TABS.find(t=>t.id==="all"))}</div>
     </div>
     ${T.note?`<p class="tab-note">${T.note}</p>`:""}
     <div class="grid merch-grid">${list.map(p=>card(p, merchPage(tab))).join("")}</div></section>${footer()}`;
@@ -2237,7 +2262,7 @@ let stopFire = null;
 const allowMotion=matchMedia("(prefers-reduced-motion: no-preference)");
 const ROUTES=["home","obnova","merch","art","projects","world","streets","club","tattoo","events","privacy","consent","my"];
 let currentSection, currentPage, sectionFade, lastHash, cartOnReturn=null, productReturn=null;
-const merchPage=tab=>tab==="all"?"merch":"merch/"+tab;
+const merchPage=tab=>"merch/"+tab;
 function readRoute(hash=location.hash){
   const path=hash.slice(1) || "home";
   const match=/^(home|obnova|art|merch(?:\/[a-z]+)?)\/item\/([^/]+)$/.exec(path);
@@ -2247,7 +2272,7 @@ function readRoute(hash=location.hash){
   if(page==="tattoo/free" && !item) return {page,item:null};
   if(ROUTES.includes(page) || (page.startsWith("merch/") && MERCH_LINES.has(page.slice(6))) ||
       (page.startsWith("lvl-") && LEVEL_ORDER.includes(page.slice(4)))){
-    return {page:page==="merch/all"?"merch":page, item};
+    return {page, item};
   }
   return {page:"home",item:null};
 }
@@ -2262,7 +2287,7 @@ function writeRoute(path, state=null, replace=false){
   lastHash=location.hash;
 }
 function go(page, push=true){
-  const [section,tab="all"]=page.split("/");
+  const [section,tab="longsleeve"]=page.split("/");
   const worldAnchor=page==="club" || page.startsWith("lvl-");
   const name=worldAnchor || page==="streets" ? "world" : section;
   const switchTab=name==="merch" && currentSection==="merch" && currentPage!==page;
@@ -3418,7 +3443,7 @@ async function checkShop(){
   if(sig===SHOP_SIG) return; SHOP_SIG=sig;
   if(currentSection==="art") renderArt();
   if(currentSection==="obnova") renderObnova();
-  if(currentSection==="merch") renderMerch(currentPage.split("/")[1]||"all");
+  if(currentSection==="merch") renderMerch(currentPage.split("/")[1]||"longsleeve");
 }
 async function submitOrder(f, resetPromo){
   const msg=$("#orderMsg"), btn=f.querySelector("button[type=submit]"), val=id=>$("#"+id).value.trim();
