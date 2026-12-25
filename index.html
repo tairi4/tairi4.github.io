@@ -1580,7 +1580,7 @@ IMG.still_tee_front="still_tee_front_v4.webp"; IMG.still_tee_front_s="still_tee_
 IMG.still_hood_back="still_hood_back_v2.webp"; IMG.still_hood_back_s="still_hood_back_v2_s.webp";
 IMG.still_hood_front="still_hood_front_v4.webp"; IMG.still_hood_front_s="still_hood_front_v4_s.webp";
 IMG.still_frame="still_frame_v3.webp"; IMG.still_frame_s="still_frame_v3_s.webp";
-IMG.still_paper="still_paper_v3.webp"; IMG.still_paper_s="still_paper_v3_s.webp";
+IMG.still_paper="still_paper_v5.webp"; IMG.still_paper_s="still_paper_v5_s.webp";
 const ETOCK_SKU="tahiry-etock-zip-hoodie";
 const PRODUCTS = [
   {id:ETOCK_SKU, line:"etock", name:"зип худи", price:7000, sizes:["S","M","L","XL"], photos:["etock_back","etock_front","etock_embroidery"], desc:"Оверсайз зип-худи в коллаборации с ETOCK.\n\nНа спине — шрифты, логотипы и персонажи. В этот раз пистолет у Таири, а горящий бак у Етока. Принт напечатан белой пластизолью методом шелкографии.\n\nСпереди персонаж в капюшоне с ТТ, вышитый белыми и чёрными нитками.\n\n100% хлопок, футер 3-нитка «петелька», 340 г/м².", kind:"tee", color:"#171717", ink:"#eee"},
@@ -1589,7 +1589,7 @@ const PRODUCTS = [
    bullets:["свободный крой без резинок","100% хлопок, 205 г","качественные принты, напечатанные методом шелкографии","фирменная бирка TAHIRY","стикеры в подарок"]},
   {"id":"tahiry-we-are-still-here-tee","line":"longsleeve","releaseLabel":"Футболка","name":"мы всё ещё здесь","price":3900,"sizes":["XS","S","M","L","XL","XXL"],"photos":["still_tee_back","still_tee_front"],"desc":"футболка по мотивам ставшего знаменитым выселенного дома, граффити TAHIRY на нём и пейзажа вокруг.\n\nна груди окно с персонажем в капюшоне, машущим рукой. если приглядеться, его можно заметить и сзади.","bullets":["свободный крой","плотный 100% хлопок, 280 г","качественные принты, напечатанные методом шелкографии","фирменная бирка TAHIRY","стикеры в подарок"],"after":"срок отгрузки - до 3-х рабочих дней. если вам нужно срочно - укажите об этом в комментарии","chart":[[67,70,73,76,79,82],[58,60,62,64,66,68],[24,25,25.5,26,27,28]]},
   {"id":"tahiry-we-are-still-here-hoodie","line":"longsleeve","releaseLabel":"Худи","name":"мы всё ещё здесь","price":5900,"sizes":["S","M","L","XL"],"photos":["still_hood_back","still_hood_front"],"desc":"худи по мотивам ставшего знаменитым выселенного дома, граффити TAHIRY на нём и пейзажа вокруг.\n\nна груди окно с персонажем в капюшоне, машущим рукой. если приглядеться, его можно заметить и сзади.","bullets":["цвет серый меланж","свободный крой","100% хлопок-петелька, без начёса, плотностью 340 г","качественные принты, напечатанные методом шелкографии","стикеры в подарок"],"after":"срок отгрузки - до 3-х рабочих дней. если вам нужно срочно - укажите об этом в комментарии","chart":[[65,68,71,74],[59,62,65,67],[56,57,58,60]]},
-  {"id":"tahiry-we-are-still-here-print","line":"longsleeve","releaseLabel":"Принт на бумаге","name":"мы всё ещё здесь","price":3900,"sizes":["Без рамки","Рамка Inspire 40×50","Рамка Inspire 50×70"],"prices":{"Без рамки":3900,"Рамка Inspire 40×50":5400,"Рамка Inspire 50×70":5900},"photos":["still_frame","still_paper"],"desc":"принт на дизайнерской бумаге по мотивам ставшего знаменитым выселенного дома, граффити TAHIRY на нём и пейзажа вокруг.","bullets":["плотность бумаги 250 грамм","принт - шелкография, сольвентная краска"],"after":"поставляется в тубусе, без рамки. рамку Inspire можно добавить отдельно."},
+  {"id":"tahiry-we-are-still-here-print","line":"longsleeve","releaseLabel":"Принт на бумаге","name":"мы всё ещё здесь","price":3900,"sizes":["Без рамки","Рамка Inspire 40×50","Рамка Inspire 50×70"],"prices":{"Без рамки":3900,"Рамка Inspire 40×50":5400,"Рамка Inspire 50×70":5900},"photos":["still_frame","still_paper"],"desc":"принт на дизайнерской бумаге по мотивам ставшего знаменитым выселенного дома, граффити TAHIRY на нём и пейзажа вокруг.","bullets":["размер 40 × 50 см","плотность бумаги 250 грамм","принт - шелкография, сольвентная краска"],"after":"поставляется в тубусе, без рамки. рамку Inspire можно добавить отдельно."},
   /* Обнова 1/1: photos — фото по порядку, первое идёт на карточку.
      Новая партия (24 вещи) — сверху, в том порядке, в каком присланы; ниже — вещи прошлых частей */
   {id:"o9", line:"obnova", photos:["ob_steinbach_1","ob_steinbach_2","ob_steinbach_3"], name:"кастомизированный свитшот «steinbachgruppe»", price:4500, sizes:["L"],
@@ -2044,7 +2044,11 @@ function card(p, page=p.line==="art"?"art":"obnova"){
 function renderMerch(tab="longsleeve"){
   const T = MERCH_TABS.find(t=>t.id===tab) || MERCH_TABS[0]; tab = T.id;
   const list = PRODUCTS.filter(p=>tab==="all" ? MERCH_LINES.has(p.line) : p.line===tab).map(shopState).filter(Boolean);
-  if(tab==="all") list.sort((a,b)=>Number(b.line==="longsleeve")-Number(a.line==="longsleeve"));
+  const releaseOrder=["tahiry-we-are-still-here-hoodie","tahiry-we-are-still-here-print","tahiry-we-are-still-here-tee","tahiry-we-are-still-here-longsleeve"];
+  if(tab==="all"||tab==="longsleeve"){
+    const rank=p=>{const i=releaseOrder.indexOf(p.id);return i<0?releaseOrder.length:i};
+    list.sort((a,b)=>rank(a)-rank(b));
+  }
   const link=t=>`<a class="tab" role="tab" aria-selected="${t.id===tab}" data-tab="${t.id}" data-go="${merchPage(t.id)}" href="#${merchPage(t.id)}">${t.label.toLowerCase()}</a>`;
   app.innerHTML = `<section class="view wrap merch-view"><button class="back" data-go="home">← На главную</button>
     <div class="merch-nav" role="tablist" aria-label="Разделы мерча">
