@@ -1,0 +1,65 @@
+name: Publish TAHIRY static routes
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - ".github/workflows/tahiry-pages.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: tahiry-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Build public static routes
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, re, shutil, subprocess
+          out = pathlib.Path("_site")
+          out.mkdir(exist_ok=True)
+          extensions = {".html", ".htm", ".css", ".js", ".webp", ".png", ".jpg", ".jpeg", ".gif", ".svg", ".ico", ".mp4", ".webm", ".mp3", ".ogg", ".woff", ".woff2", ".ttf", ".txt", ".pdf", ".avif"}
+          for name in subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0"):
+              if not name: continue
+              p = pathlib.Path(name)
+              if not p.is_file() or p.is_symlink(): continue
+              if any(x.startswith(".") for x in p.parts) and name != ".nojekyll": continue
+              if p.suffix.lower() not in extensions and name != ".nojekyll": continue
+              dest = out / p
+              dest.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copy2(p, dest)
+          index = out / "index.html"
+          assert index.is_file(), "Missing site HTML"
+          if pathlib.Path("routes.json").is_file():
+              routes = json.loads(pathlib.Path("routes.json").read_text())
+              for route in routes:
+                  if route == "/": continue
+                  assert re.fullmatch(r"/(?:[A-Za-z0-9_%.-]+/)+", route), route
+                  parts = pathlib.PurePosixPath(route.strip("/")).parts
+                  assert parts[0] in {"merch", "obnova", "art", "projects", "world", "tattoo", "events", "privacy", "consent", "my_orders"}, route
+                  assert all(p not in {".", ".."} for p in parts), route
+                  dest = out.joinpath(*parts, "index.html")
+                  dest.parent.mkdir(parents=True, exist_ok=True)
+                  shutil.copy2(index, dest)
+              print("Built", len(routes), "public routes")
+          shutil.copy2(index, out / "404.html")
+          PY
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
