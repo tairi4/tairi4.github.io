@@ -1653,11 +1653,11 @@ const PRODUCTS = [
   {id:"o8", line:"obnova", photos:["ob_tunder_1","ob_tunder_2","ob_tunder_3","ob_tunder_4"], name:"футболка T.Underground", price:3500, sizes:["M"],
    desc:"Раритет 2021 года. Легендарный принт и две вышивки: одна сзади, на принте, в виде огня, вторая на груди."},
   /* Худи-балахоны */
-  {id:"h1", line:"hoodie", photos:["ob_stay_1","ob_stay_2","ob_stay_3","ob_stay_4","ob_stay_5","ob_stay_6","ob_stay_7"], name:"балахон STAY AS BUILT", price:8000, sizes:["S","M","L"], limited:true,
+  {id:"h1", line:"hoodie", photos:["ob_stay_1","ob_stay_2","ob_stay_3","ob_stay_4","ob_stay_5","ob_stay_6","ob_stay_7"], name:"балахон STAY AS BUILT", price:8000, sizes:["S","M","L","XL"], limited:true,
    desc:"Балахон-худи по мотивам уличной работы на заброшенном доме. Основной принт и текст на спине объединены идеей stay as built: оставаться собой и не отказываться от того, что тебя сформировало.",
    bullets:["свободный крой без резинок","плотный хлопок-петелька 380 г","каждое худи окрашено вручную: оттенок может быть неравномерным, поэтому каждая вещь уникальна","принт шелкографией в 4 цвета спереди, сзади и на рукавах","толстый шнурок с фирменной бочкой на завязке","усреднённая посадка","рукава-бананы"],
-   note:"Ограниченный выпуск. Остались только размеры S, M и L."},
-  {id:"h2", line:"hoodie", photos:["ob_night_1","ob_night_2","ob_night_3","ob_night_4","ob_night_5","ob_night_6"], name:"балахон NIGHT WATCHER", price:6900, sizes:[], limited:true, desc:"Кремль и летучие мыши на спине, вышивка спереди. Лимитированная серия."},
+   note:"Ограниченный выпуск."},
+  {id:"h2", line:"hoodie", photos:["ob_night_1","ob_night_2","ob_night_3","ob_night_4","ob_night_5","ob_night_6"], name:"балахон NIGHT WATCHER", price:6900, sizes:["S","M","L","XL"], limited:true, desc:"Кремль и летучие мыши на спине, вышивка спереди. Лимитированная серия."},
   /* Кепки */
   {id:"c1", line:"caps", photo:"cap_fire",  name:"кепка «горящая мусорка»", price:2500, sizes:["один размер"], desc:"Кепка с вышивкой.", fresh:true},
   {id:"c2", line:"caps", photo:"cap_hood",  name:"кепка «персонаж в капюшоне»", price:2500, sizes:["один размер"], desc:"Кепка с вышивкой.", fresh:true},
@@ -3464,9 +3464,9 @@ function startFire(canvas){
 }
 
 /* ---------- Связь с сервером: заказы, оплата, наличие вещей 1/1 ---------- */
-let API_ON=false, PAY_ON=false, SOLD=new Set(), HELD=new Set(), HIDDEN=new Set(), OUT={};
+let API_ON=false, PAY_ON=false, SOLD=new Set(), HELD=new Set(), HIDDEN=new Set(), OUT={h1:["S","L","XL"],h2:["L","XL"]};
 const sizeKey=s=>(s||"").trim()||"_";
-const outOf=(id,size)=>Array.isArray(OUT[id]) && OUT[id].includes(sizeKey(size));
+const outOf=(id,size)=>((id==="h1"||id==="h2") && !["S","M","L","XL"].includes(sizeKey(size))) || (Array.isArray(OUT[id]) && OUT[id].includes(sizeKey(size)));
 let VIA_CDN=false, SHOP_SIG=null, SHOP_AT=0, shopRequest=0;
 const defaultPhotos=new Map(PRODUCTS.map(p=>[p.id,p.photos]));
 function shopPhotoKeys(photos){
