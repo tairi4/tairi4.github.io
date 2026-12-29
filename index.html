@@ -2698,7 +2698,7 @@ function totals(ship){
     const product = PRODUCTS.find(p=>p.id===line.id);
     const amount = linePrice(product,line.size) * line.qty;
     sub += amount;
-    if(promo && (promo.scope==="all" || (promo.scope==="ny2026" ? ["a1","h1","h2","f1","f2","k1"].includes(line.id) : product.line===promo.scope))) eligible += amount;
+    if(promo && (promo.scope==="all" || (promo.scope==="ny2026" ? (product.line==="obnova" || ["a1","h1","h2","f1","f2","k1"].includes(line.id)) : product.line===promo.scope))) eligible += amount;
   }
   const disc = promo ? Math.round(eligible * promo.percent / 100) : 0;
   const shipping = shippingCost(ship, sub-disc);
